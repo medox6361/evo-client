@@ -333,9 +333,9 @@ jobs:
         run: |
           make package-binaries PACKAGE_CARGO_FLAGS=--timings
           pwsh -NoProfile -File "$GITHUB_WORKSPACE/release-tools/packaging/windows/build-installer.ps1" -Root "$CINNABAR_SOURCE_ROOT"
-          mv .local/dist/windows-release/Cinnabar-*-x64.msi "$RUNNER_TEMP/$AUXILIARY_ASSET"
-          mv .local/dist/windows-release/Cinnabar-*-x64-machine.msi "$RUNNER_TEMP/$MACHINE_ASSET"
-          mv .local/dist/windows-release/Cinnabar-*-x64-setup.exe "$RUNNER_TEMP/$RELEASE_ASSET"
+          mv .local/dist/windows-release/EVO-Client-*-x64.msi "$RUNNER_TEMP/$AUXILIARY_ASSET"
+          mv .local/dist/windows-release/EVO-Client-*-x64-machine.msi "$RUNNER_TEMP/$MACHINE_ASSET"
+          mv .local/dist/windows-release/EVO-Client-*-x64-setup.exe "$RUNNER_TEMP/$RELEASE_ASSET"
       - name: Collect release symbols
         id: symbols
         # Each executable's PDB; the MSI holds only the executables.

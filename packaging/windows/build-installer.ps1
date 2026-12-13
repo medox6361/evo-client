@@ -18,6 +18,12 @@ $versionMatch = [regex]::Match($workspace.Groups[1].Value, '(?m)^\s*version\s*=\
 if (-not $versionMatch.Success) { throw "missing workspace.package.version in source Cargo.toml" }
 $version = $versionMatch.Groups[1].Value
 
+$productSource = Get-Content -LiteralPath (Join-Path $root "crates/launcher/src/lib.rs") -Raw
+$productMatch = [regex]::Match($productSource, '(?ms)macro_rules!\s+product_name\s*\{\s*\(\)\s*=>\s*\{\s*"([^"]+)"')
+if (-not $productMatch.Success) { throw "missing launcher product_name! macro" }
+$productName = $productMatch.Groups[1].Value
+$productFile = $productName -replace '[^A-Za-z0-9]+', '-'
+
 $outPath = [IO.Path]::GetFullPath($Out)
 New-Item -ItemType Directory -Force $outPath | Out-Null
 $payload = Join-Path $outPath "payload"
@@ -59,19 +65,20 @@ $perUser = $sourceAssets.PSObject.Properties.Name -contains "update_platforms" -
     $sourceAssets.update_platforms.PSObject.Properties.Name -contains "windows"
 $scope = if ($perUser) { "perUser" } else { "perMachine" }
 $bundleCode = if ($perUser) { $install.bundle_upgrade_code } else { $install.machine_bundle_upgrade_code }
-$msi = Join-Path $outPath "Cinnabar-$version-x64.msi"
-$machineMsi = Join-Path $outPath "Cinnabar-$version-x64-machine.msi"
+$msi = Join-Path $outPath "$productFile-$version-x64.msi"
+$machineMsi = Join-Path $outPath "$productFile-$version-x64-machine.msi"
 foreach ($package in @(@{ Scope = $scope; Out = $msi }, @{ Scope = "perMachine"; Out = $machineMsi })) {
     wix build -arch x64 -d Version=$version -d Payload=$payload -d Icon=$icon -d "Scope=$($package.Scope)" `
-        -d "InstallParent=$($install.parent)" -d "InstallFolder=$($install.folder)" `
-        -d "UserKey=$($install.user_key)" -d "UserFolderValue=$($install.user_folder_value)" `
+        -d "ProductName=$productName" -d "InstallParent=$($install.parent)" -d "InstallFolder=$($install.folder)" `
+        -d "UserKey=$($install.user_key)" -d "MachineKey=$($install.machine_key)" `
+        -d "UserFolderValue=$($install.user_folder_value)" `
         -d "UserUpgradeCode=$($install.upgrade_code)" -d "MachineUpgradeCode=$($install.machine_upgrade_code)" `
         -o $package.Out (Join-Path $PSScriptRoot "cinnabar.wxs")
     if ($LASTEXITCODE -ne 0) { throw "wix build failed for $($package.Scope)" }
     & (Join-Path $PSScriptRoot "sign.ps1") -Path $package.Out
 }
-$setup = Join-Path $outPath "Cinnabar-$version-x64-setup.exe"
-wix build -arch x64 -ext WixToolset.BootstrapperApplications.wixext -d Version=$version -d Msi=$msi -d Icon=$icon -d Logo=$logo -d "BundleUpgradeCode=$bundleCode" -o $setup (Join-Path $PSScriptRoot "setup.wxs")
+$setup = Join-Path $outPath "$productFile-$version-x64-setup.exe"
+wix build -arch x64 -ext WixToolset.BootstrapperApplications.wixext -d Version=$version -d Msi=$msi -d Icon=$icon -d Logo=$logo -d "ProductName=$productName" -d "BundleUpgradeCode=$bundleCode" -o $setup (Join-Path $PSScriptRoot "setup.wxs")
 if ($LASTEXITCODE -ne 0) { throw "setup bundle build failed" }
 & (Join-Path $PSScriptRoot "execution-level.ps1") -Executable $setup
 $engine = Join-Path $outPath "setup-engine.exe"

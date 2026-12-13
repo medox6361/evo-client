@@ -9,11 +9,11 @@
     <?define ShortcutKey = $(UserKey) ?>
   <?elseif $(Scope) = "perMachine" ?>
     <?define UpgradeCode = $(MachineUpgradeCode) ?>
-    <?define ShortcutKey = Software\Cinnabar ?>
+    <?define ShortcutKey = $(MachineKey) ?>
   <?else?>
     <?error Scope must be perUser or perMachine ?>
   <?endif?>
-  <Package Name="Cinnabar" Manufacturer="Cinnabar" Version="$(Version)"
+  <Package Name="$(ProductName)" Manufacturer="Cinnabar" Version="$(Version)"
            UpgradeCode="$(UpgradeCode)" Scope="$(Scope)" Compressed="yes">
     <!-- Signed build ordering and explicit channel-switch consent are enforced by the updater. -->
     <MajorUpgrade Schedule="afterInstallInitialize" AllowDowngrades="yes" />
@@ -41,7 +41,7 @@
     <!-- Each scope keys its shortcuts separately, so removing one product never breaks the other's. -->
     <StandardDirectory Id="DesktopFolder">
       <Component Id="DesktopShortcut" Guid="*">
-        <Shortcut Id="DesktopAppShortcut" Name="Cinnabar" Target="[INSTALLFOLDER]cinnabar.exe"
+        <Shortcut Id="DesktopAppShortcut" Name="$(ProductName)" Target="[INSTALLFOLDER]cinnabar.exe"
                   WorkingDirectory="INSTALLFOLDER" Icon="cinnabar.ico" />
         <RegistryValue Root="HKCU" Key="$(ShortcutKey)" Name="desktop-shortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
@@ -49,7 +49,7 @@
 
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="StartMenuShortcut" Guid="*">
-        <Shortcut Id="AppShortcut" Name="Cinnabar" Target="[INSTALLFOLDER]cinnabar.exe"
+        <Shortcut Id="AppShortcut" Name="$(ProductName)" Target="[INSTALLFOLDER]cinnabar.exe"
                   WorkingDirectory="INSTALLFOLDER" Icon="cinnabar.ico" />
         <RegistryValue Root="HKCU" Key="$(ShortcutKey)" Name="shortcut" Type="integer" Value="1" KeyPath="yes" />
         <?if $(Scope) = "perUser" ?>
@@ -59,7 +59,7 @@
       </Component>
     </StandardDirectory>
 
-    <Feature Id="Main" Title="Cinnabar" Level="1">
+    <Feature Id="Main" Title="$(ProductName)" Level="1">
       <Files Directory="INSTALLFOLDER" Include="$(Payload)\**" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />
