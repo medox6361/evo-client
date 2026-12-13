@@ -15,9 +15,9 @@ client is written in Rust with Bevy/wgpu, while a Go core handles Xbox sign-in a
 transports. This fork keeps the upstream engine and license notices while EVO-specific packaging
 and device validation are prepared.
 
-**Fork status:** EVO Client release builds are not published yet. The visible app identity,
-installer identifiers and artwork are being migrated together so test builds do not overwrite
-an existing Cinnabar installation.
+**Fork status:** The app name and Windows/Android installation identities are separated from
+Cinnabar. The current screenshots and icon are still inherited upstream artwork. EVO release
+packages have not been built or published yet.
 
 The following images show the inherited upstream Cinnabar client, not final EVO branding.
 
@@ -65,7 +65,7 @@ The current Cinnabar baseline includes these additions to vanilla behaviour:
 | **Live resource packs** | Add, remove or reorder packs without leaving the world. |
 | **Multi-account manager** | Sign in with several Microsoft accounts and switch between them from the launcher, no signing out. |
 | **Custom skins** | Import custom-geometry (4D/5D) skins and skin packs. See [docs/custom-skins.md](docs/custom-skins.md). |
-| **Discord** | Rich presence, plus joining and inviting friends through Discord. See [docs/discord.md](docs/discord.md). |
+| **Discord** | Rich presence and friend integration are inherited. The community invite still points to the upstream Cinnabar server and must be replaced before an EVO public release. See [docs/discord.md](docs/discord.md). |
 | **Cinnabar network integration** | The inherited client includes a badge on Cinnabar players in the tab list and upstream release notices. This remains an upstream service integration for now. See [docs/cinnabar-api.md](docs/cinnabar-api.md). |
 | **Mods** *(preview)* | Personal WebAssembly mods with reload and explicit grants, plus paired server/client mods with declared blocks, items and typed messages. Start with [the mod guide](docs/modding/src/appendix/paired-mods.md); server client-code execution currently requires the developer switch. |
 | **JSON-UI editor** | Preview and edit pack UI exactly as Cinnabar renders it, at [jsonui.cinnabar.gg](https://jsonui.cinnabar.gg/). |
