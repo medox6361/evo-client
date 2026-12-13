@@ -1,23 +1,27 @@
-# Cinnabar
+# EVO Client
 
 > NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
-> Cinnabar is an independent client compatible with Minecraft: Bedrock Edition. Minecraft is a
-> trademark of Microsoft Corporation; its code and assets belong to Mojang and Microsoft under the
-> [Minecraft EULA](https://www.minecraft.net/eula).
+> EVO Client is an independent community fork of Cinnabar and is not affiliated with Mojang or Microsoft.
+> Minecraft is a trademark of Microsoft Corporation; its code and assets belong to Mojang and Microsoft
+> under the [Minecraft EULA](https://www.minecraft.net/eula).
 
 > [!WARNING]
-> Cinnabar is a non-vanilla client and still in development. Its movement and combat may not yet
+> EVO Client inherits a client that is still in development. Its movement and combat may not yet
 > match the official client exactly, so server anticheats may flag you and some servers may ban
 > you. Play on servers at your own risk.
 
-A Minecraft: Bedrock Edition client written from scratch in Rust. It plays on real servers, Realms
-and friends' worlds with vanilla behaviour, and it's built to run much faster than the official
-client.
+EVO Client is built on Cinnabar, an independent Minecraft: Bedrock Edition client. The game
+client is written in Rust with Bevy/wgpu, while a Go core handles Xbox sign-in and network
+transports. This fork keeps the upstream engine and license notices while EVO-specific packaging
+and device validation are prepared.
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white)](https://discord.gg/MeEz7BEHcM)
-[![Website](https://img.shields.io/badge/Website-cinnabar.gg-B22222)](https://cinnabar.gg/)
+**Fork status:** EVO Client release builds are not published yet. The visible app identity,
+installer identifiers and artwork are being migrated together so test builds do not overwrite
+an existing Cinnabar installation.
 
-<img width="1282" height="752" alt="Cinnabar in game" src="https://github.com/user-attachments/assets/ca040799-e00e-4a6e-85f8-a0e28af6ea72" />
+The following images show the inherited upstream Cinnabar client, not final EVO branding.
+
+<img width="1282" height="752" alt="Upstream Cinnabar client in game" src="https://github.com/user-attachments/assets/ca040799-e00e-4a6e-85f8-a0e28af6ea72" />
 
 | | |
 | --- | --- |
@@ -26,19 +30,16 @@ client.
 
 ## What you need
 
-**Your own copy of Minecraft.** Cinnabar is for players who own the game. It ships no Minecraft
+**Your own copy of Minecraft.** EVO Client is for players who own the game. It ships no Minecraft
 files: on first launch it downloads Mojang's public resource pack after you accept the Minecraft
 EULA.
 
 ## Download
 
-- **Stable:** [latest release](https://github.com/cinnabar-mc/cinnabar/releases/latest)
-- **Nightly:** daily builds of `main` for macOS, Windows and Linux ([nightly](https://github.com/cinnabar-mc/cinnabar/releases/tag/nightly))
+There are no EVO Client release builds in this fork yet. The upstream Cinnabar downloads are not
+EVO builds and should not be installed as EVO Client. Once the Windows and Android packages pass
+their platform checks, their release files will be published in this repository.
 
-Linux downloads include x86_64 and Raspberry Pi Linux (64-bit ARM). Raspberry Pi Linux targets
-64-bit Raspberry Pi OS Bookworm or newer, with Vulkan graphics drivers.
-
-The release notes explain how to open unsigned builds.
 No sound? See [docs/audio-troubleshooting.md](docs/audio-troubleshooting.md).
 
 ## Build and run
@@ -73,12 +74,12 @@ Vanilla behaviour is the default. Everything below is extra:
 ## How it works
 
 ```text
-cinnabar (Rust, Bevy/wgpu)  ── local socket ──  bedrock-core (Go)
+EVO Client (Rust, Bevy/wgpu) ── local socket ── bedrock-core (Go)
                                                         ├─ RakNet ──── servers
                                                         └─ NetherNet ─ Realms and friend worlds
 ```
 
-The Rust client owns everything you see and play. The Go core owns Xbox sign-in, encryption and
+The inherited Rust client owns everything you see and play. The Go core owns Xbox sign-in, encryption and
 the network transports. The target game version is pinned in `assets/bedrock-target.json`.
 
 Built on these libraries:
@@ -110,8 +111,6 @@ cargo run -p devtool --locked -- verify-affected --base origin/main
 Contributor rules are in [AGENTS.md](AGENTS.md) and [docs/agents/](docs/agents/).
 
 ## Star history
-
-[![Star history chart](https://api.star-history.com/svg?repos=cinnabar-mc/cinnabar&type=Date)](https://star-history.com/#cinnabar-mc/cinnabar&Date)
 
 ## License
 

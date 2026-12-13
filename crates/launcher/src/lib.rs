@@ -15,7 +15,7 @@ pub const PRODUCT_NAME: &str = product_name!();
 #[macro_export]
 macro_rules! repository_url {
     () => {
-        "https://github.com/cinnabar-mc/cinnabar"
+        "https://github.com/medox6361/evo-client"
     };
 }
 
