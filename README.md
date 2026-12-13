@@ -54,9 +54,9 @@ Microsoft device code; the token stays in `.local/auth/`, so never share or comm
 
 On Debian/Ubuntu, install `libwayland-dev` and `libudev-dev` first.
 
-## What's different
+## Inherited features
 
-Vanilla behaviour is the default. Everything below is extra:
+The current Cinnabar baseline includes these additions to vanilla behaviour:
 
 | Feature | What it does |
 | --- | --- |
@@ -66,7 +66,7 @@ Vanilla behaviour is the default. Everything below is extra:
 | **Multi-account manager** | Sign in with several Microsoft accounts and switch between them from the launcher, no signing out. |
 | **Custom skins** | Import custom-geometry (4D/5D) skins and skin packs. See [docs/custom-skins.md](docs/custom-skins.md). |
 | **Discord** | Rich presence, plus joining and inviting friends through Discord. See [docs/discord.md](docs/discord.md). |
-| **Cinnabar players** | A badge on other Cinnabar players in the tab list, and update notices as soon as a release ships. See [docs/cinnabar-api.md](docs/cinnabar-api.md). |
+| **Cinnabar network integration** | The inherited client includes a badge on Cinnabar players in the tab list and upstream release notices. This remains an upstream service integration for now. See [docs/cinnabar-api.md](docs/cinnabar-api.md). |
 | **Mods** *(preview)* | Personal WebAssembly mods with reload and explicit grants, plus paired server/client mods with declared blocks, items and typed messages. Start with [the mod guide](docs/modding/src/appendix/paired-mods.md); server client-code execution currently requires the developer switch. |
 | **JSON-UI editor** | Preview and edit pack UI exactly as Cinnabar renders it, at [jsonui.cinnabar.gg](https://jsonui.cinnabar.gg/). |
 | **Figma to JSON-UI** | A Figma plugin that turns a frame into a JSON-UI screen and resource pack. [Download it](https://jsonui.cinnabar.gg/figma-plugin.zip), or see [tools/figma-plugin](tools/figma-plugin/README.md). |
@@ -79,8 +79,8 @@ EVO Client (Rust, Bevy/wgpu) ── local socket ── bedrock-core (Go)
                                                         └─ NetherNet ─ Realms and friend worlds
 ```
 
-The inherited Rust client owns everything you see and play. The Go core owns Xbox sign-in, encryption and
-the network transports. The target game version is pinned in `assets/bedrock-target.json`.
+The inherited Rust client owns everything you see and play. The Go core owns Xbox sign-in,
+encryption and the network transports. The target game version is pinned in `assets/bedrock-target.json`.
 
 Built on these libraries:
 
@@ -109,8 +109,6 @@ cargo run -p devtool --locked -- verify-affected --base origin/main
 ```
 
 Contributor rules are in [AGENTS.md](AGENTS.md) and [docs/agents/](docs/agents/).
-
-## Star history
 
 ## License
 

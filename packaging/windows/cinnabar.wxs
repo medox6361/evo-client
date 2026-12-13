@@ -13,7 +13,7 @@
   <?else?>
     <?error Scope must be perUser or perMachine ?>
   <?endif?>
-  <Package Name="$(ProductName)" Manufacturer="Cinnabar" Version="$(Version)"
+  <Package Name="$(ProductName)" Manufacturer="$(ProductName)" Version="$(Version)"
            UpgradeCode="$(UpgradeCode)" Scope="$(Scope)" Compressed="yes">
     <!-- Signed build ordering and explicit channel-switch consent are enforced by the updater. -->
     <MajorUpgrade Schedule="afterInstallInitialize" AllowDowngrades="yes" />
