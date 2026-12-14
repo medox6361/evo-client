@@ -64,7 +64,7 @@ impl CpsCounter {
         while self
             .clicks
             .front()
-            .is_some_and(|time| now.saturating_sub(*time) > WINDOW)
+            .is_some_and(|time| now.saturating_sub(*time) >= WINDOW)
         {
             self.clicks.pop_front();
         }
@@ -145,7 +145,7 @@ mod tests {
         let mut cps = CpsCounter::default();
         cps.record(identity(1, 1), 2, Duration::ZERO);
         assert_eq!(cps.observe(None, Duration::from_millis(999)), 2);
-        assert_eq!(cps.observe(None, Duration::from_millis(1001)), 0);
+        assert_eq!(cps.observe(None, Duration::from_millis(1000)), 0);
     }
 
     #[test]
