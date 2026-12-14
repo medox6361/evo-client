@@ -1,6 +1,7 @@
 """Check Windows permission manifests and installer launch policy."""
 
 from pathlib import Path
+import json
 import shutil
 import subprocess
 import sys
@@ -34,6 +35,30 @@ class WindowsPermissionTests(unittest.TestCase):
             self.assertEqual(xml.findall(".//w:CustomAction", ns), [])
             for element in xml.iter():
                 self.assertFalse(any(key.startswith("LaunchTarget") for key in element.attrib))
+
+    def test_evo_installer_identity_is_separate_from_cinnabar(self):
+        """The fork must not upgrade or remove an upstream Cinnabar installation."""
+        config = json.loads((ROOT / "packaging/release-assets.json").read_text())
+        install = config["windows_install"]
+        codes = (
+            install["upgrade_code"], install["bundle_upgrade_code"],
+            install["machine_upgrade_code"], install["machine_bundle_upgrade_code"],
+        )
+        self.assertEqual(len(set(codes)), 4)
+        self.assertNotIn("E383614E-D129-4E8E-A558-A5EEFC30643E", codes)
+        self.assertNotIn("42848957-C057-4B56-9906-5D652E55C06D", codes)
+        self.assertEqual(install["folder"], "EVO Client")
+        self.assertEqual(install["user_key"], "Software\\\\EVO Client\\\\User")
+        self.assertEqual(install["machine_key"], "Software\\\\EVO Client")
+
+        ns = {"w": "http://wixtoolset.org/schemas/v4/wxs"}
+        msi = ET.parse(WINDOWS / "cinnabar.wxs")
+        package = msi.find(".//w:Package", ns)
+        self.assertEqual(package.attrib["Name"], "$(ProductName)")
+        self.assertEqual(package.attrib["Manufacturer"], "$(ProductName)")
+        builder = (WINDOWS / "build-installer.ps1").read_text()
+        self.assertIn('$productName = $productMatch.Groups[1].Value', builder)
+        self.assertIn('MachineKey=$($install.machine_key)', builder)
 
     @unittest.skipUnless(shutil.which("pwsh"), "missing fixture: PowerShell pwsh")
     def test_manifest_checker_rejects_missing_or_unsafe_embedded_resources(self):
