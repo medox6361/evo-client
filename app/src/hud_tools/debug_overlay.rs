@@ -5,9 +5,9 @@ use crate::runtime::network::resource_packs::PackApplication;
 use client_presentation::environment::{WeatherState, WorldClock};
 use client_runtime::network::NetworkHandle;
 mod bindings;
-mod cps;
 #[cfg(test)]
 mod chord_border_tests;
+mod cps;
 mod details;
 mod entities;
 mod lines;
@@ -18,8 +18,8 @@ mod tests;
 
 use std::{fmt::Write, sync::Arc, time::Duration};
 
-use lines::{Column, Lines, warm_buffers};
 use cps::CpsCounter;
+use lines::{Column, Lines, warm_buffers};
 
 use bevy::{
     ecs::system::SystemParam,
@@ -288,7 +288,10 @@ fn publish_debug_overlay(
     let timing_updated = state.sample_frame(time.delta());
     let previous_cps = state.cps.value();
     let cps = state.cps.observe(
-        context.semantic_input.as_deref().and_then(|input| input.snapshot()),
+        context
+            .semantic_input
+            .as_deref()
+            .and_then(|input| input.snapshot()),
         time.elapsed(),
     );
     let cps_updated = previous_cps != cps;

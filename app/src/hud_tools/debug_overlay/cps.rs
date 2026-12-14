@@ -3,8 +3,8 @@
 use std::{collections::VecDeque, time::Duration};
 
 use semantic_input::{
-    identity::{InputAuthorityGeneration, InputSequence},
     Action, ActionSnapshot,
+    identity::{InputAuthorityGeneration, InputSequence},
 };
 
 const WINDOW: Duration = Duration::from_secs(1);
