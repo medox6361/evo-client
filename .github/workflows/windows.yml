@@ -57,10 +57,13 @@ jobs:
           Add-Content $env:GITHUB_PATH "$env:USERPROFILE\\.dotnet\\tools"
           Add-Content $env:GITHUB_PATH "$env:ProgramData\\chocolatey\\bin"
 
-      - name: Build the EVO Client Windows installer
+      - name: Build Windows binaries
         env:
           CARGO_INCREMENTAL: "0"
-        run: make package-windows PACKAGE_CARGO_FLAGS=--timings
+        run: make package-binaries PACKAGE_CARGO_FLAGS=--timings
+
+      - name: Create the EVO Client installer
+        run: pwsh -NoProfile -File packaging/windows/build-installer.ps1 -Root "$GITHUB_WORKSPACE"
 
       - name: Verify the setup contains the generated EVO MSI
         shell: pwsh
