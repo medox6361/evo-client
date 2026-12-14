@@ -5,6 +5,7 @@ use crate::runtime::network::resource_packs::PackApplication;
 use client_presentation::environment::{WeatherState, WorldClock};
 use client_runtime::network::NetworkHandle;
 mod bindings;
+mod cps;
 #[cfg(test)]
 mod chord_border_tests;
 mod details;
@@ -18,6 +19,7 @@ mod tests;
 use std::{fmt::Write, sync::Arc, time::Duration};
 
 use lines::{Column, Lines, warm_buffers};
+use cps::CpsCounter;
 
 use bevy::{
     ecs::system::SystemParam,
@@ -68,6 +70,7 @@ pub(super) struct DebugOverlayState {
     frames: u32,
     worst_frame: Duration,
     timing: FrameTiming,
+    cps: CpsCounter,
     diagnostic_tick: Option<u128>,
     staging: DebugLines,
     spare_rows: [Vec<String>; 2],
@@ -268,6 +271,7 @@ struct DebugContext<'w, 's> {
     profiler: Option<Res<'w, RuntimeStageProfiler>>,
     focus: Option<Res<'w, client_state::CursorFocus>>,
     driven: Option<Res<'w, client_state::DrivenInput>>,
+    semantic_input: Option<Res<'w, client_state::SemanticInputSnapshot>>,
     window: Query<'w, 's, (&'static Window, &'static CursorOptions), With<PrimaryWindow>>,
 }
 
@@ -282,6 +286,10 @@ fn publish_debug_overlay(
     context: DebugContext,
 ) {
     let timing_updated = state.sample_frame(time.delta());
+    let cps = state.cps.observe(
+        context.semantic_input.as_deref().and_then(|input| input.snapshot()),
+        time.elapsed(),
+    );
     state.timing_pending |= timing_updated;
     let menu = context.menu.as_deref();
     let settings = menu.map(client_shell::menu::MenuRuntime::settings_snapshot);
@@ -364,11 +372,11 @@ fn publish_debug_overlay(
     ));
     if state.timing.fps > 0.0 {
         lines.left.push(format_args!(
-            "{:.0} fps | {:.1} ms avg / {:.1} ms max",
+            "{:.0} fps | {:.1} ms avg / {:.1} ms max | CPS: {cps}",
             state.timing.fps, state.timing.average_ms, state.timing.max_ms
         ));
     } else {
-        lines.left.push("FPS: sampling frame timing...");
+        lines.left.push(format_args!("FPS: sampling frame timing... | CPS: {cps}"));
     }
     if state.has_gpu {
         lines.left.push(&state.gpu);
