@@ -86,7 +86,11 @@ fn default_appearance_is_identity_and_dark_surfaces_are_idempotent() {
 
 #[test]
 fn evo_primary_controls_keep_white_text_readable() {
-    for background in [PRIMARY_ROLE.fill, PRIMARY_ROLE.hovered, PRIMARY_ROLE.pressed] {
+    for background in [
+        PRIMARY_ROLE.fill,
+        PRIMARY_ROLE.hovered,
+        PRIMARY_ROLE.pressed,
+    ] {
         let contrast = (luminance(TEXT) + 0.05) / (luminance(background) + 0.05);
         assert!(contrast >= 4.5, "{background:?}: {contrast}");
     }
