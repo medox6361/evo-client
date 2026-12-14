@@ -251,6 +251,10 @@ fn resolves_windows_app_layout_and_user_roots() {
         PathBuf::from("C:/Program Files/EVO Client/resources/assets")
     );
     assert_eq!(
+        layout.user_data_root,
+        PathBuf::from("C:/Users/dev/AppData/Local/EVO Client")
+    );
+    assert_eq!(
         layout.auth_cache(),
         PathBuf::from("C:/Users/dev/AppData/Local/EVO Client/auth/microsoft-token.json")
     );
