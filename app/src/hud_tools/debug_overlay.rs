@@ -330,7 +330,7 @@ fn publish_debug_overlay(
     );
     // The overlay names the slowest passes once per refresh, so one timed frame per refresh
     // suffices; it is read back before the next refresh.
-    let wanted = state.visible && (toggled || timing_updated || cps_updated);
+    let wanted = state.visible && (toggled || timing_updated);
     if let Some(mut detail) = gpu_detail
         && detail.0 != wanted
     {
