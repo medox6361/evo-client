@@ -6,6 +6,10 @@ name: Android
 on:
   pull_request:
     paths:
+      - Cargo.toml
+      - Cargo.lock
+      - app/**
+      - crates/**
       - packaging/android/**
       - packaging/icons/**
       - .github/workflows/android.yml
