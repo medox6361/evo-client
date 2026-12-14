@@ -138,7 +138,7 @@ fn brand_sits_above_translucent_panels_and_footer_names_game_and_protocol() {
         .replace(' ', "");
     assert!(text.contains(&format!(
         "{}{}",
-        launcher::PRODUCT_NAME,
+        launcher::PRODUCT_NAME.replace(' ', ""),
         launcher::PRODUCT_VERSION
     )));
     assert!(text.contains(protocol::GAME_VERSION));
