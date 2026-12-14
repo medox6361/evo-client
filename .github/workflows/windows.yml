@@ -62,15 +62,15 @@ jobs:
           CARGO_INCREMENTAL: "0"
         run: make package-binaries PACKAGE_CARGO_FLAGS=--timings
 
-      - name: Create the EVO Client installer
+      - name: Create the EVO Launcher installer
         run: pwsh -NoProfile -File packaging/windows/build-installer.ps1 -Root "$GITHUB_WORKSPACE"
 
       - name: Verify the setup contains the generated EVO MSI
         shell: pwsh
         run: |
           $root = Join-Path $env:GITHUB_WORKSPACE ".local/dist/windows-release"
-          $setup = Get-ChildItem -LiteralPath $root -Filter "EVO-Client-*-x64-setup.exe" | Select-Object -First 1
-          $msi = Get-ChildItem -LiteralPath $root -Filter "EVO-Client-*-x64.msi" | Select-Object -First 1
+          $setup = Get-ChildItem -LiteralPath $root -Filter "EVO-Launcher-*-x64-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem -LiteralPath $root -Filter "EVO-Launcher-*-x64.msi" | Select-Object -First 1
           if (-not $setup -or -not $msi) { throw "EVO Windows setup or MSI was not produced" }
           $out = Join-Path $env:RUNNER_TEMP "evo-setup-image"
           & "$env:GITHUB_WORKSPACE/packaging/windows/check-setup.ps1" -Setup $setup.FullName -Msi $msi.FullName -Out $out
@@ -82,10 +82,10 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: evo-client-windows-x64
+          name: evo-launcher-windows-x64
           path: |
-            .local/dist/windows-release/EVO-Client-*-x64-setup.exe
-            .local/dist/windows-release/EVO-Client-*-x64.msi
-            .local/dist/windows-release/EVO-Client-*-x64-machine.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-setup.exe
+            .local/dist/windows-release/EVO-Launcher-*-x64.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-machine.msi
           if-no-files-found: error
           retention-days: 14
