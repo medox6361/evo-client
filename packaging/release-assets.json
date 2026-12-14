@@ -7,7 +7,7 @@
       "arm64": "Cinnabar-aarch64.AppImage"
     },
     "windows": {
-      "x86_64": "EVO-Client-x64-setup.exe"
+      "x86_64": "EVO-Launcher-x64-setup.exe"
     },
     "macos": {
       "arm64": "Cinnabar-arm64.dmg",
@@ -16,7 +16,7 @@
   },
   "manual_assets": {
     "android": {
-      "arm64": "EVO-Client-arm64-v8a.apk"
+      "arm64": "EVO-Launcher-arm64-v8a.apk"
     },
     "ios": {
       "arm64": "Cinnabar-arm64-unsigned.ipa"
@@ -27,21 +27,33 @@
     "manifest": "manifest.json"
   },
   "install_script": "install.sh",
-  "linux_install": { "app_dir": "app", "current": "current" },
+  "linux_install": {
+    "app_dir": "app",
+    "current": "current"
+  },
   "update_payload_prefix": "update-payload-",
   "update_channels": {
-    "beta": { "track": "tagged", "manifest": "update-beta.json" },
-    "nightly": { "track": "rolling", "tag": "nightly", "manifest": "update-nightly.json" }
+    "beta": {
+      "track": "tagged",
+      "manifest": "update-beta.json"
+    },
+    "nightly": {
+      "track": "rolling",
+      "tag": "nightly",
+      "manifest": "update-nightly.json"
+    }
   },
   "update_assets": {
     "windows": {
-      "x86_64": "EVO-Client-x64.msi"
+      "x86_64": "EVO-Launcher-x64.msi"
     }
   },
-  "update_platforms": { "windows": "windows-user" },
+  "update_platforms": {
+    "windows": "windows-user"
+  },
   "machine_update_assets": {
     "windows": {
-      "x86_64": "EVO-Client-x64-machine.msi"
+      "x86_64": "EVO-Launcher-x64-machine.msi"
     }
   },
   "windows_install": {

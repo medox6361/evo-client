@@ -1,4 +1,4 @@
-name: EVO Client package
+name: EVO Launcher package
 
 # A daily schedule or a manual `nightly` run refreshes the default branch's nightly prerelease;
 # other manual runs and v* tags publish tagged Beta releases as latest. Android requires its release
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: EVO Client app version (independent of the Minecraft protocol), or nightly to refresh its prerelease
+        description: EVO Launcher app version (independent of the Minecraft protocol), or nightly to refresh its prerelease
         required: true
         default: current
         type: choice
@@ -333,9 +333,9 @@ jobs:
         run: |
           make package-binaries PACKAGE_CARGO_FLAGS=--timings
           pwsh -NoProfile -File "$GITHUB_WORKSPACE/release-tools/packaging/windows/build-installer.ps1" -Root "$CINNABAR_SOURCE_ROOT"
-          mv .local/dist/windows-release/EVO-Client-*-x64.msi "$RUNNER_TEMP/$AUXILIARY_ASSET"
-          mv .local/dist/windows-release/EVO-Client-*-x64-machine.msi "$RUNNER_TEMP/$MACHINE_ASSET"
-          mv .local/dist/windows-release/EVO-Client-*-x64-setup.exe "$RUNNER_TEMP/$RELEASE_ASSET"
+          mv .local/dist/windows-release/EVO-Launcher-*-x64.msi "$RUNNER_TEMP/$AUXILIARY_ASSET"
+          mv .local/dist/windows-release/EVO-Launcher-*-x64-machine.msi "$RUNNER_TEMP/$MACHINE_ASSET"
+          mv .local/dist/windows-release/EVO-Launcher-*-x64-setup.exe "$RUNNER_TEMP/$RELEASE_ASSET"
       - name: Collect release symbols
         id: symbols
         # Each executable's PDB; the MSI holds only the executables.
