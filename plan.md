@@ -1,4 +1,10 @@
-# Cinnabar roadmap
+# EVO Client roadmap (Cinnabar v0.3.5 baseline)
+
+This fork currently inherits the Cinnabar v0.3.5 implementation. The requirements and
+acceptance notes below describe that inherited baseline unless an item is explicitly
+identified as an EVO-specific change. Inherited functionality is not considered newly
+implemented or fully qualified merely because this fork carries it forward.
+
 
 Implementation status and acceptance requirements live here. Change history is
 in [generated release notes and merged PRs](CHANGELOG.md). The
