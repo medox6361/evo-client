@@ -48,8 +48,8 @@ class WindowsPermissionTests(unittest.TestCase):
         self.assertNotIn("E383614E-D129-4E8E-A558-A5EEFC30643E", codes)
         self.assertNotIn("42848957-C057-4B56-9906-5D652E55C06D", codes)
         self.assertEqual(install["folder"], "EVO Client")
-        self.assertEqual(install["user_key"], "Software\\\\EVO Client\\\\User")
-        self.assertEqual(install["machine_key"], "Software\\\\EVO Client")
+        self.assertEqual(install["user_key"], "Software\\EVO Client\\User")
+        self.assertEqual(install["machine_key"], "Software\\EVO Client")
 
         ns = {"w": "http://wixtoolset.org/schemas/v4/wxs"}
         msi = ET.parse(WINDOWS / "cinnabar.wxs")
