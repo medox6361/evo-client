@@ -46,7 +46,7 @@ const NO_COPYRIGHT_OVERLAYS: [(&str, &[u8]); 2] = [
 
 /// Tilt of the splash: 20 degrees, rising to the right.
 const SPLASH_ANGLE: f32 = -20.0 * std::f32::consts::PI / 180.0;
-const SPLASH_COLOR: [u8; 4] = [80, 222, 241, 255];
+const SPLASH_COLOR: [u8; 4] = ui::oreui_theme::EVO_CYAN;
 /// A splash longer than this many characters wraps onto two lines.
 const SPLASH_LINE_CHARS: usize = 20;
 /// Font line height the renderer's geometry is written against, in GUI px.
@@ -140,7 +140,7 @@ impl CustomRenderer for MenuRenderer<'_> {
     }
 }
 
-/// Yellow text tilted up to the right around the control's position,
+/// EVO cyan text tilted up to the right around the control's position,
 /// pulsing up to 4% larger and shrunk to stay below the top of the screen.
 fn splash(canvas: &mut Canvas<'_>, text: &str, node: &CustomDraw<'_>, seconds: f64) -> Option<()> {
     let dest = node.dest;
