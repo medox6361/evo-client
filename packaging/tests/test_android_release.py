@@ -60,7 +60,9 @@ printf fixture-apk > target/android/fixture-1.2.3-arm64-v8a.apk
         manifest = (ROOT / "packaging/android/AndroidManifest.xml").read_text()
         self.assertIn('package="@APPLICATION_ID@"', manifest)
         builder = (ROOT / "packaging/android/build-apk.sh").read_text()
-        self.assertIn('pin application_id', builder)
+        template = (ROOT / "packaging/android/render-template.sh").read_text()
+        self.assertIn('source "$here/render-template.sh"', builder)
+        self.assertIn('$(pin application_id)', template)
 
     def run_step(self):
         """Run the workflow shell with the runner's failure handling."""
