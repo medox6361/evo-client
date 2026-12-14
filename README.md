@@ -1,16 +1,16 @@
-# EVO Client
+# EVO Launcher
 
 > NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
-> EVO Client is an independent community fork of Cinnabar and is not affiliated with Mojang or Microsoft.
+> EVO Launcher is an independent community fork of Cinnabar and is not affiliated with Mojang or Microsoft.
 > Minecraft is a trademark of Microsoft Corporation; its code and assets belong to Mojang and Microsoft
 > under the [Minecraft EULA](https://www.minecraft.net/eula).
 
 > [!WARNING]
-> EVO Client inherits a client that is still in development. Its movement and combat may not yet
+> EVO Launcher inherits a client that is still in development. Its movement and combat may not yet
 > match the official client exactly, so server anticheats may flag you and some servers may ban
 > you. Play on servers at your own risk.
 
-EVO Client is built on Cinnabar, an independent Minecraft: Bedrock Edition client. The game
+EVO Launcher is built on Cinnabar, an independent Minecraft: Bedrock Edition client. The game
 client is written in Rust with Bevy/wgpu, while a Go core handles Xbox sign-in and network
 transports. This fork keeps the upstream engine and license notices while EVO-specific packaging
 and device validation are prepared.
@@ -32,14 +32,14 @@ The following images show inherited upstream gameplay, not the final EVO in-game
 
 ## What you need
 
-**Your own copy of Minecraft.** EVO Client is for players who own the game. It ships no Minecraft
+**Your own copy of Minecraft.** EVO Launcher is for players who own the game. It ships no Minecraft
 files: on first launch it downloads Mojang's public resource pack after you accept the Minecraft
 EULA.
 
 ## Download
 
-There are no EVO Client release builds in this fork yet. The upstream Cinnabar downloads are not
-EVO builds and should not be installed as EVO Client. Once the Windows and Android packages pass
+There are no EVO Launcher release builds in this fork yet. The upstream Cinnabar downloads are not
+EVO builds and should not be installed as EVO Launcher. Once the Windows and Android packages pass
 their platform checks, their release files will be published in this repository.
 
 No sound? See [docs/audio-troubleshooting.md](docs/audio-troubleshooting.md).
@@ -78,7 +78,7 @@ The current Cinnabar baseline includes these additions to vanilla behaviour:
 ## How it works
 
 ```text
-EVO Client (Rust, Bevy/wgpu) ── local socket ── bedrock-core (Go)
+EVO Launcher (Rust, Bevy/wgpu) ── local socket ── bedrock-core (Go)
                                                         ├─ RakNet ──── servers
                                                         └─ NetherNet ─ Realms and friend worlds
 ```

@@ -4,7 +4,7 @@
 #[macro_export]
 macro_rules! product_name {
     () => {
-        "EVO Client"
+        "EVO Launcher"
     };
 }
 
@@ -77,6 +77,11 @@ mod embedding_tests {
     }
 
     // The literal agent must not drift from the name and version shown elsewhere.
+    #[test]
+    fn public_product_name_is_evo_launcher() {
+        assert_eq!(super::PRODUCT_NAME, "EVO Launcher");
+    }
+
     #[test]
     fn user_agent_names_the_product_and_release() {
         assert_eq!(
