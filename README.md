@@ -16,10 +16,12 @@ transports. This fork keeps the upstream engine and license notices while EVO-sp
 and device validation are prepared.
 
 **Fork status:** The app name and Windows/Android installation identities are separated from
-Cinnabar. The current screenshots and icon are still inherited upstream artwork. EVO release
-packages have not been built or published yet.
+Cinnabar. The EVO startup title, native app icon, Android launcher icon and Windows installer
+artwork now use the first EVO visual identity. In-game Home, Play and Settings layouts are still
+inherited upstream and are being adapted in later launcher work. EVO release packages have not
+yet been built or published.
 
-The following images show the inherited upstream Cinnabar client, not final EVO branding.
+The following images show inherited upstream gameplay, not the final EVO in-game menu design.
 
 <img width="1282" height="752" alt="Upstream Cinnabar client in game" src="https://github.com/user-attachments/assets/ca040799-e00e-4a6e-85f8-a0e28af6ea72" />
 
