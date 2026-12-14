@@ -243,25 +243,25 @@ fn resolves_development_layout_from_target_ancestor() {
 
 #[test]
 fn resolves_windows_app_layout_and_user_roots() {
-    let mut env = environment("C:/Program Files/Cinnabar/cinnabar.exe", "C:/Users/dev");
+    let mut env = environment("C:/Program Files/EVO Client/cinnabar.exe", "C:/Users/dev");
     env.local_app_data = Some(PathBuf::from("C:/Users/dev/AppData/Local"));
     let layout = InstallLayout::resolve(Platform::Windows, &env).unwrap();
     assert_eq!(
         layout.compiled_assets,
-        PathBuf::from("C:/Program Files/Cinnabar/resources/assets")
+        PathBuf::from("C:/Program Files/EVO Client/resources/assets")
     );
     assert_eq!(
         layout.auth_cache(),
-        PathBuf::from("C:/Users/dev/AppData/Local/Cinnabar/auth/microsoft-token.json")
+        PathBuf::from("C:/Users/dev/AppData/Local/EVO Client/auth/microsoft-token.json")
     );
     // Downloaded art stays where earlier cores cached it, so upgrades keep their cache.
     assert_eq!(
         layout.launcher_artwork_dir(),
-        PathBuf::from("C:/Users/dev/AppData/Local/Cinnabar/auth/catalog-cache/artwork")
+        PathBuf::from("C:/Users/dev/AppData/Local/EVO Client/auth/catalog-cache/artwork")
     );
     assert_eq!(
         layout.resource_pack_cache_dir(),
-        PathBuf::from("C:/Users/dev/AppData/Local/Cinnabar/resource-packs/v1/objects")
+        PathBuf::from("C:/Users/dev/AppData/Local/EVO Client/resource-packs/v1/objects")
     );
 }
 

@@ -6,7 +6,7 @@ use winit::{
     window::{Icon, Window, WindowAttributes},
 };
 
-// Rasterized from packaging/icons/cinnabar.svg; shared with the Windows installer artwork.
+// EVO window icon, shared with the platform package artwork.
 use launcher::branding::ICON as ICON_BYTES;
 
 /// The environment variable an embedding sets to rename the game and bootstrap windows.
@@ -28,14 +28,14 @@ fn titled_attributes(title: Option<&str>, size: LogicalSize<f64>) -> WindowAttri
         .with_min_inner_size(MIN_SIZE)
 }
 
-/// Decodes the shared original icon for a native window.
+/// Decodes the shared EVO icon for a native window.
 pub fn icon() -> Icon {
     let image = image::load_from_memory(ICON_BYTES)
-        .expect("bundled Cinnabar window icon must decode")
+        .expect("bundled EVO window icon must decode")
         .into_rgba8();
     let (width, height) = image.dimensions();
     Icon::from_rgba(image.into_raw(), width, height)
-        .expect("bundled Cinnabar window icon must have valid RGBA dimensions")
+        .expect("bundled EVO window icon must have valid RGBA dimensions")
 }
 
 #[cfg(test)]

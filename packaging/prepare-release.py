@@ -113,7 +113,7 @@ def dispatch(target_branch: str, bump: str) -> tuple[str, str]:
         remote_exists = states[1] is not None
         if states[0] is None and not remote_exists:
             configure_identity()
-            git("tag", "-a", tag, "-m", f"Cinnabar {tag}")
+            git("tag", "-a", tag, "-m", f"EVO Client {tag}")
     else:
         target = version(bump, dry_run=True)
         tag = f"v{target}"
@@ -127,7 +127,7 @@ def dispatch(target_branch: str, bump: str) -> tuple[str, str]:
         git("add", "--", "Cargo.toml", "Cargo.lock")
         git("commit", "-m", f"chore: release {tag}")
         head = git("rev-parse", "HEAD")
-        git("tag", "-a", tag, "-m", f"Cinnabar {tag}")
+        git("tag", "-a", tag, "-m", f"EVO Client {tag}")
         remote_exists = False
     refs = [f"HEAD:refs/heads/{target_branch}"]
     if not remote_exists:

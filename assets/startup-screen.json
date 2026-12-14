@@ -1,40 +1,40 @@
 {
   "background": [
-    23,
-    22,
-    21,
+    10,
+    16,
+    32,
     255
   ],
   "foreground": [
-    240,
-    240,
-    240,
+    238,
+    244,
+    255,
     255
   ],
   "accent": [
-    111,
-    179,
-    31,
+    80,
+    222,
+    241,
     255
   ],
-  "loading_assets": "Loading resources\u2026",
-  "preparing_interface": "Preparing menus\u2026",
-  "opening_window": "Starting\u2026",
-  "waiting_for_content": "Opening screen\u2026",
+  "loading_assets": "Loading EVO resources…",
+  "preparing_interface": "Preparing EVO menus…",
+  "opening_window": "Starting EVO Client…",
+  "waiting_for_content": "Opening EVO home screen…",
   "layout": {
     "design_size": [
-      854.0,
-      480.0
+      854,
+      480
     ],
     "minimum_scale": 0.5,
-    "logo_width": 320.0,
-    "side_margin": 48.0,
+    "logo_width": 320,
+    "side_margin": 48,
     "logo_center_y": 0.44,
     "label_top": 0.63,
-    "label_size": 18.0,
+    "label_size": 18,
     "indicator_top": 0.73,
-    "dot_size": 6.0,
-    "dot_spacing": 14.0,
+    "dot_size": 6,
+    "dot_spacing": 14,
     "step_millis": 300,
     "frame_millis": 50
   }

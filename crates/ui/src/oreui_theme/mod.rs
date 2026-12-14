@@ -25,6 +25,9 @@ const fn black(alpha: u8) -> Rgba {
     [0, 0, 0, alpha]
 }
 
+/// EVO's shared bright cyan brand accent, also used by the title splash.
+pub const EVO_CYAN: Rgba = rgb(0x50def1);
+
 pub const TEXT: Rgba = rgb(0xffffff);
 pub const TEXT_DIMMER: Rgba = rgb(0xd0d1d4);
 pub const TEXT_DIMMEST: Rgba = rgb(0xb1b2b5);
@@ -86,11 +89,11 @@ pub const NEUTRAL80: Role = Role {
 };
 
 pub const PRIMARY_ROLE: Role = Role {
-    fill: rgb(0x3c8527),
-    hovered: rgb(0x2a641c),
-    pressed: rgb(0x1d4d13),
+    fill: rgb(0x087e98),
+    hovered: rgb(0x067085),
+    pressed: rgb(0x045a6d),
     text: TEXT,
-    shadow: rgb(0x1d4d13),
+    shadow: rgb(0x03505e),
     border: BORDER,
     specular: [white(51), white(26)],
     specular_hovered: [white(102), white(77)],
@@ -177,9 +180,9 @@ pub const MENU_ITEM_DISABLED: Role = Role {
     ..MENU_ITEM
 };
 
-/// Text field facts from `baseTextField*`: white text, dimmest placeholder, green caret.
+/// Text field facts from `baseTextField*`: white text, dimmest placeholder, EVO cyan caret.
 pub const FIELD_PLACEHOLDER: Rgba = rgb(0xb1b2b5);
-pub const FIELD_CARET: Rgba = rgb(0x6cc349);
+pub const FIELD_CARET: Rgba = EVO_CYAN;
 
 /// Section tints from the vanilla theme (`informativeTint`, `successTint`, `destructiveTint`).
 pub const INFORMATIVE_TINT: Rgba = rgb(0x8cb3ff);

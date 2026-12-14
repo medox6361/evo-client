@@ -34,9 +34,9 @@ else
     printf -- '- macOS: open the DMG for your Mac (arm64 for Apple silicon, x86_64 for Intel) and drag Cinnabar to Applications.\n'
 fi
 if [[ "${WINDOWS_SIGNED:-}" != true ]]; then
-    printf -- '- Windows (unsigned build): run `Cinnabar-x64-setup.exe`; if SmartScreen warns, choose More info → Run anyway.\n'
+    printf -- '- Windows (unsigned build): run `EVO-Client-x64-setup.exe`; if SmartScreen warns, choose More info → Run anyway.\n'
 else
-    printf -- '- Windows: run `Cinnabar-x64-setup.exe`.\n'
+    printf -- '- Windows: run `EVO-Client-x64-setup.exe`.\n'
 fi
-printf -- '- Android (experimental): download the arm64-v8a APK and open it on an Android 8+ device with Vulkan. Allow installation from that download source when prompted. Uninstall earlier CI test builds first (this clears app data); release APKs can update earlier release APKs.\n'
+printf -- '- Android (experimental): download `EVO-Client-arm64-v8a.apk` and open it on an Android 8+ device with Vulkan. Allow installation from that download source when prompted. Uninstall earlier CI test builds first (this clears app data); release APKs can update earlier release APKs.\n'
 printf '\nVerify downloads against `SHA256SUMS.txt`.\n'
