@@ -32,7 +32,7 @@ const TITLE_PANEL_OVERLAY: &[u8] = br#"{
   ] }
 }"#;
 
-/// Drops the "©Mojang AB" footer from the start and play screens; Cinnabar is not a Mojang product.
+/// Drops the "©Mojang AB" footer from the start and play screens; EVO is not a Mojang product.
 const NO_COPYRIGHT_OVERLAYS: [(&str, &[u8]); 2] = [
     (
         "ui/start_screen.json",
@@ -46,13 +46,13 @@ const NO_COPYRIGHT_OVERLAYS: [(&str, &[u8]); 2] = [
 
 /// Tilt of the splash: 20 degrees, rising to the right.
 const SPLASH_ANGLE: f32 = -20.0 * std::f32::consts::PI / 180.0;
-const SPLASH_COLOR: [u8; 4] = [255, 255, 0, 255];
+const SPLASH_COLOR: [u8; 4] = [80, 222, 241, 255];
 /// A splash longer than this many characters wraps onto two lines.
 const SPLASH_LINE_CHARS: usize = 20;
 /// Font line height the renderer's geometry is written against, in GUI px.
 const LINE_HEIGHT: f32 = 8.0;
 
-/// Shapes title panels to Cinnabar's logo and drops the Mojang footer, beneath server packs.
+/// Shapes title panels to EVO's logo and drops the Mojang footer, beneath server packs.
 pub fn install_brand_overlays(catalog: &mut json_ui::Catalog) {
     catalog.apply_pack(
         [("ui/ui_art_assets_common.json", TITLE_PANEL_OVERLAY)]
