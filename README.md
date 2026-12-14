@@ -16,8 +16,8 @@ transports. This fork keeps the upstream engine and license notices while EVO-sp
 and device validation are prepared.
 
 **Fork status:** The app name and Windows/Android installation identities are separated from
-Cinnabar. The EVO startup title, native app icon, Android launcher icon and Windows installer
-artwork now use the first EVO visual identity. In-game Home, Play and Settings layouts are still
+Cinnabar. The supplied EVO LAUNCHER wordmark is used by the startup screen and the in-menu title
+slot. Native app icons and installer artwork use the companion EVO block icon. In-game Home, Play and Settings layouts are still
 inherited upstream and are being adapted in later launcher work. EVO release packages have not
 yet been built or published.
 
