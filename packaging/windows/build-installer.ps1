@@ -57,10 +57,12 @@ if ($LASTEXITCODE -ne 0) { throw "logo rendering failed" }
 $signPaths = @($runtimeNames | ForEach-Object { Join-Path $payload $_ }) + @(Join-Path $kit "bin/assetc.exe")
 & (Join-Path $PSScriptRoot "execution-level.ps1") -Executable $signPaths -Embed
 & (Join-Path $PSScriptRoot "sign.ps1") -Path $signPaths
-$install = (Get-Content -Raw (Join-Path $PSScriptRoot "../release-assets.json") | ConvertFrom-Json).windows_install
+# Identity and installer policy always come from the source checkout being packaged, not
+# from the separate release-tooling checkout that invoked this script.
+$sourceAssets = Get-Content -Raw (Join-Path $root "packaging/release-assets.json") | ConvertFrom-Json
+$install = $sourceAssets.windows_install
 # The download and update package is per-user; the per-machine one only updates older installs. A
 # source whose updater predates per-user packages reads the per-machine key, so it stays per-machine.
-$sourceAssets = Get-Content -Raw (Join-Path $root "packaging/release-assets.json") | ConvertFrom-Json
 $perUser = $sourceAssets.PSObject.Properties.Name -contains "update_platforms" -and
     $sourceAssets.update_platforms.PSObject.Properties.Name -contains "windows"
 $scope = if ($perUser) { "perUser" } else { "perMachine" }
