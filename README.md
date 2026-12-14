@@ -61,6 +61,8 @@ The current Cinnabar baseline includes these additions to vanilla behaviour:
 | Feature | What it does |
 | --- | --- |
 | **Performance** | Frame pacing, latency and chunk streaming built to beat vanilla. |
+| **Debug overlay** | The configurable F3 overlay reports FPS, rolling attack CPS and world/render diagnostics. |
+| **Motion blur** | Optional camera motion blur with Off, Low, Medium and High quality; disabled by default. |
 | **1.12 PvP feel** | Ships with Bedrock 1.12-style combat visuals: the classic attack swing, hurt flash, enchantment glint and view bob, plus Java-style first-person hand sway and nametags. |
 | **Live resource packs** | Add, remove or reorder packs without leaving the world. |
 | **Multi-account manager** | Sign in with several Microsoft accounts and switch between them from the launcher, no signing out. |
