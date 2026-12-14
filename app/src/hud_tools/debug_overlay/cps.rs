@@ -72,35 +72,69 @@ impl CpsCounter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use semantic_input::{ActionPhase, InputMode};
     use std::num::NonZeroU64;
 
-    fn identity(sequence: u64) -> (InputAuthorityGeneration, InputSequence) {
+    fn identity(generation: u64, sequence: u64) -> (InputAuthorityGeneration, InputSequence) {
         (
-            InputAuthorityGeneration::new(NonZeroU64::new(1).unwrap()),
+            InputAuthorityGeneration::new(NonZeroU64::new(generation).unwrap()),
             InputSequence::new(sequence),
         )
+    }
+
+    fn snapshot(generation: u64, sequence: u64, attack_pressed: bool) -> ActionSnapshot {
+        let mut phases = [ActionPhase::default(); Action::COUNT];
+        phases[Action::Attack as usize].pressed = attack_pressed;
+        ActionSnapshot {
+            ordered: None,
+            admitted_desktop: Vec::new(),
+            frame_sequence: InputSequence::new(sequence),
+            authority_generation: InputAuthorityGeneration::new(
+                NonZeroU64::new(generation).unwrap(),
+            ),
+            movement: [0.0; 2],
+            raw_movement: [0.0; 2],
+            analogue_movement: [0.0; 2],
+            movement_buttons: Default::default(),
+            look_delta: [0.0; 2],
+            input_mode: InputMode::KeyboardMouse,
+            phases,
+            release_reasons: [None; Action::COUNT],
+            authority_released: false,
+        }
     }
 
     #[test]
     fn duplicate_finalized_frame_is_not_counted_twice() {
         let mut cps = CpsCounter::default();
-        let id = identity(1);
-        cps.record(id, 2, Duration::ZERO);
-        cps.record(id, 2, Duration::from_millis(10));
-        assert_eq!(cps.clicks.len(), 2);
+        let frame = snapshot(1, 1, true);
+        assert_eq!(cps.observe(Some(&frame), Duration::ZERO), 1);
+        assert_eq!(cps.observe(Some(&frame), Duration::from_millis(10)), 1);
+    }
+
+    #[test]
+    fn a_new_authority_can_reuse_the_same_sequence() {
+        let mut cps = CpsCounter::default();
+        let first = snapshot(1, 1, true);
+        let replacement = snapshot(2, 1, true);
+        assert_eq!(cps.observe(Some(&first), Duration::ZERO), 1);
+        assert_eq!(
+            cps.observe(Some(&replacement), Duration::from_millis(10)),
+            2
+        );
     }
 
     #[test]
     fn counts_multiple_attack_presses_in_one_ordered_frame() {
         let mut cps = CpsCounter::default();
-        cps.record(identity(1), 3, Duration::ZERO);
+        cps.record(identity(1, 1), 3, Duration::ZERO);
         assert_eq!(cps.clicks.len(), 3);
     }
 
     #[test]
     fn expires_presses_outside_the_one_second_window() {
         let mut cps = CpsCounter::default();
-        cps.record(identity(1), 2, Duration::ZERO);
+        cps.record(identity(1, 1), 2, Duration::ZERO);
         assert_eq!(cps.observe(None, Duration::from_millis(999)), 2);
         assert_eq!(cps.observe(None, Duration::from_millis(1001)), 0);
     }
@@ -108,7 +142,7 @@ mod tests {
     #[test]
     fn sample_history_is_bounded() {
         let mut cps = CpsCounter::default();
-        cps.record(identity(1), usize::MAX, Duration::ZERO);
+        cps.record(identity(1, 1), usize::MAX, Duration::ZERO);
         assert_eq!(cps.clicks.len(), MAX_SAMPLES);
     }
 }
