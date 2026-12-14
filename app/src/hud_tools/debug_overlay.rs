@@ -374,12 +374,13 @@ fn publish_debug_overlay(
     ));
     if state.timing.fps > 0.0 {
         lines.left.push(format_args!(
-            "{:.0} fps | {:.1} ms avg / {:.1} ms max | CPS: {cps}",
+            "{:.0} fps | {:.1} ms avg / {:.1} ms max",
             state.timing.fps, state.timing.average_ms, state.timing.max_ms
         ));
     } else {
-        lines.left.push(format_args!("FPS: sampling frame timing... | CPS: {cps}"));
+        lines.left.push("FPS: sampling frame timing...");
     }
+    lines.left.push(format_args!("CPS: {cps}"));
     if state.has_gpu {
         lines.left.push(&state.gpu);
     }

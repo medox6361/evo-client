@@ -2,7 +2,10 @@
 
 use std::{collections::VecDeque, time::Duration};
 
-use semantic_input::{Action, ActionSnapshot, identity::{InputAuthorityGeneration, InputSequence}};
+use semantic_input::{
+    identity::{InputAuthorityGeneration, InputSequence},
+    Action, ActionSnapshot,
+};
 
 const WINDOW: Duration = Duration::from_secs(1);
 /// Keeps malformed or synthetic input bursts from growing the overlay's history without bound.
@@ -16,11 +19,7 @@ pub(super) struct CpsCounter {
 
 impl CpsCounter {
     /// Adds each attack press once per finalized input frame and returns the rolling one-second rate.
-    pub(super) fn observe(
-        &mut self,
-        snapshot: Option<&ActionSnapshot>,
-        now: Duration,
-    ) -> usize {
+    pub(super) fn observe(&mut self, snapshot: Option<&ActionSnapshot>, now: Duration) -> usize {
         if let Some(snapshot) = snapshot {
             let identity = (snapshot.authority_generation, snapshot.frame_sequence);
             if self.last_frame != Some(identity) {
@@ -60,7 +59,11 @@ impl CpsCounter {
     }
 
     fn expire(&mut self, now: Duration) {
-        while self.clicks.front().is_some_and(|time| now.saturating_sub(*time) > WINDOW) {
+        while self
+            .clicks
+            .front()
+            .is_some_and(|time| now.saturating_sub(*time) > WINDOW)
+        {
             self.clicks.pop_front();
         }
     }
