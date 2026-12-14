@@ -59,6 +59,9 @@ class WindowsPermissionTests(unittest.TestCase):
         builder = (WINDOWS / "build-installer.ps1").read_text()
         self.assertIn('$productName = $productMatch.Groups[1].Value', builder)
         self.assertIn('MachineKey=$($install.machine_key)', builder)
+        self.assertIn('$sourceAssets = Get-Content -Raw (Join-Path $root "packaging/release-assets.json") | ConvertFrom-Json', builder)
+        self.assertIn('$install = $sourceAssets.windows_install', builder)
+        self.assertNotIn('Join-Path $PSScriptRoot "../release-assets.json"', builder)
 
     @unittest.skipUnless(shutil.which("pwsh"), "missing fixture: PowerShell pwsh")
     def test_manifest_checker_rejects_missing_or_unsafe_embedded_resources(self):
