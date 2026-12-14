@@ -1,7 +1,7 @@
 """Check Windows permission manifests and installer launch policy."""
 
-from pathlib import Path
 import json
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -41,8 +41,10 @@ class WindowsPermissionTests(unittest.TestCase):
         config = json.loads((ROOT / "packaging/release-assets.json").read_text())
         install = config["windows_install"]
         codes = (
-            install["upgrade_code"], install["bundle_upgrade_code"],
-            install["machine_upgrade_code"], install["machine_bundle_upgrade_code"],
+            install["upgrade_code"],
+            install["bundle_upgrade_code"],
+            install["machine_upgrade_code"],
+            install["machine_bundle_upgrade_code"],
         )
         self.assertEqual(len(set(codes)), 4)
         self.assertNotIn("E383614E-D129-4E8E-A558-A5EEFC30643E", codes)
@@ -59,8 +61,12 @@ class WindowsPermissionTests(unittest.TestCase):
         builder = (WINDOWS / "build-installer.ps1").read_text()
         self.assertIn('$productName = $productMatch.Groups[1].Value', builder)
         self.assertIn('MachineKey=$($install.machine_key)', builder)
-        self.assertIn('$sourceAssets = Get-Content -Raw (Join-Path $root "packaging/release-assets.json") | ConvertFrom-Json', builder)
-        self.assertIn('$install = $sourceAssets.windows_install', builder)
+        source_manifest = (
+            '$sourceAssets = Get-Content -Raw '
+            '(Join-Path $root "packaging/release-assets.json") | ConvertFrom-Json'
+        )
+        self.assertIn(source_manifest, builder)
+        self.assertIn("$install = $sourceAssets.windows_install", builder)
         self.assertNotIn('Join-Path $PSScriptRoot "../release-assets.json"', builder)
 
     @unittest.skipUnless(shutil.which("pwsh"), "missing fixture: PowerShell pwsh")

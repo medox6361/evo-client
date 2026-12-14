@@ -24,7 +24,9 @@ impl CpsCounter {
             let identity = (snapshot.authority_generation, snapshot.frame_sequence);
             if self.last_frame != Some(identity) {
                 let ordered_presses = snapshot.ordered.as_ref().map_or(0, |ordered| {
-                    ordered.events().iter()
+                    ordered
+                        .events()
+                        .iter()
                         .filter(|event| event.action == Action::Attack && event.pressed)
                         .count()
                 });
@@ -113,6 +115,13 @@ mod tests {
     }
 
     #[test]
+    fn frames_without_an_attack_press_do_not_increment_the_counter() {
+        let mut cps = CpsCounter::default();
+        let frame = snapshot(1, 1, false);
+        assert_eq!(cps.observe(Some(&frame), Duration::ZERO), 0);
+    }
+
+    #[test]
     fn a_new_authority_can_reuse_the_same_sequence() {
         let mut cps = CpsCounter::default();
         let first = snapshot(1, 1, true);
@@ -125,7 +134,7 @@ mod tests {
     }
 
     #[test]
-    fn counts_multiple_attack_presses_in_one_ordered_frame() {
+    fn supports_multiple_attack_press_edges_in_one_input_frame() {
         let mut cps = CpsCounter::default();
         cps.record(identity(1, 1), 3, Duration::ZERO);
         assert_eq!(cps.clicks.len(), 3);
