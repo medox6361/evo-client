@@ -24,7 +24,6 @@ impl CpsCounter {
         if let Some(snapshot) = snapshot {
             let identity = (snapshot.authority_generation, snapshot.frame_sequence);
             if self.last_frame != Some(identity) {
-                self.last_frame = Some(identity);
                 let ordered_presses = snapshot.ordered.as_ref().map_or(0, |ordered| {
                     ordered.events().iter()
                         .filter(|event| event.action == Action::Attack && event.pressed)
@@ -44,15 +43,20 @@ impl CpsCounter {
         presses: usize,
         now: Duration,
     ) {
-        if self.last_frame != Some(identity) {
-            self.last_frame = Some(identity);
+        if self.last_frame == Some(identity) {
+            return;
         }
+        self.last_frame = Some(identity);
         for _ in 0..presses.min(MAX_SAMPLES) {
             if self.clicks.len() == MAX_SAMPLES {
                 self.clicks.pop_front();
             }
             self.clicks.push_back(now);
         }
+    }
+
+    pub(super) fn value(&self) -> usize {
+        self.clicks.len()
     }
 
     fn expire(&mut self, now: Duration) {

@@ -286,10 +286,12 @@ fn publish_debug_overlay(
     context: DebugContext,
 ) {
     let timing_updated = state.sample_frame(time.delta());
+    let previous_cps = state.cps.value();
     let cps = state.cps.observe(
         context.semantic_input.as_deref().and_then(|input| input.snapshot()),
         time.elapsed(),
     );
+    let cps_updated = previous_cps != cps;
     state.timing_pending |= timing_updated;
     let menu = context.menu.as_deref();
     let settings = menu.map(client_shell::menu::MenuRuntime::settings_snapshot);
@@ -328,7 +330,7 @@ fn publish_debug_overlay(
     );
     // The overlay names the slowest passes once per refresh, so one timed frame per refresh
     // suffices; it is read back before the next refresh.
-    let wanted = state.visible && (toggled || timing_updated);
+    let wanted = state.visible && (toggled || timing_updated || cps_updated);
     if let Some(mut detail) = gpu_detail
         && detail.0 != wanted
     {
@@ -353,7 +355,7 @@ fn publish_debug_overlay(
     }
     #[cfg(feature = "tracy")]
     let _zone = bevy::log::info_span!("ui.f3.gather").entered();
-    if toggled || state.timing_pending || !state.publication_present {
+    if toggled || state.timing_pending || cps_updated || !state.publication_present {
         state.has_gpu = context
             .profiler
             .as_deref()
