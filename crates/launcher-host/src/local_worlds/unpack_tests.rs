@@ -147,3 +147,19 @@ fn server_versions_compare_numerically() {
     assert!(super::compare_versions("1.26.52.3", "1.26.52.2").is_gt());
     assert!(super::compare_versions("1.2.0", "1.2.0.0").is_lt());
 }
+
+
+#[test]
+fn background_pruning_keeps_requested_and_newest_server_installs() {
+    let dir = scratch();
+    for version in ["1.0.0.0", "1.9.0.0", "1.10.0.0"] {
+        let install = dir.path().join(version);
+        fs::create_dir_all(&install).expect("install");
+        fs::write(install.join(INSTALL_MANIFEST), b"{}").expect("manifest");
+        fs::write(install.join("bedrock_server"), b"server").expect("binary");
+    }
+    super::prune_old_installs(dir.path(), "1.0.0.0");
+    assert!(dir.path().join("1.0.0.0").is_dir());
+    assert!(dir.path().join("1.10.0.0").is_dir());
+    assert!(!dir.path().join("1.9.0.0").exists());
+}
