@@ -99,10 +99,17 @@ pub fn progress(status: Option<&WorldStatus>, world: &str) -> Progress {
                 },
             }
         }
-        SetupState::Unpacking => Progress {
-            stage: Stage::InstallingServer,
-            fraction: None,
-            detail: setup.version.clone().unwrap_or_default(),
+        SetupState::Unpacking => {
+            let (done, total) = (setup.bytes_done, setup.bytes_total);
+            Progress {
+                stage: Stage::InstallingServer,
+                fraction: (total > 0).then(|| (done.min(total) as f64 / total as f64) as f32),
+                detail: if total > 0 {
+                    format!("{:.1} / {:.1} MB", megabytes(done), megabytes(total))
+                } else {
+                    setup.version.clone().unwrap_or_default()
+                },
+            }
         },
         _ => starting,
     }
