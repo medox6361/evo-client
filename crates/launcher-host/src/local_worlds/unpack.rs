@@ -9,6 +9,7 @@ use std::{
     },
 };
 
+use launcher::local_worlds::world::SetupState;
 use serde::{Deserialize, Serialize};
 use zip::ZipArchive;
 
