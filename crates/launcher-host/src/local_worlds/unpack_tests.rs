@@ -37,6 +37,55 @@ fn parallel_extraction_writes_every_file() {
     }
 }
 
+/// Extraction progress is monotonic and reaches the validated expanded size.
+#[test]
+fn extraction_reports_written_bytes_monotonically() {
+    let dir = scratch();
+    let payload = vec![b'x'; 900_000];
+    let archive = archive_file(dir.path(), &[("world/db/data.bin", payload.as_slice())]);
+    let root = dir.path().join("root");
+    let updates = Mutex::new(Vec::new());
+    let expanded = extract_archive_with_progress(
+        &root,
+        &archive,
+        &BDS_LIMITS,
+        &|| false,
+        &|done, total| lock(&updates).push((done, total)),
+    )
+    .expect("extract");
+    let updates = lock(&updates);
+    assert_eq!(updates.first(), Some(&(0, expanded)));
+    assert_eq!(updates.last(), Some(&(expanded, expanded)));
+    assert!(updates.windows(2).all(|pair| pair[0].0 <= pair[1].0));
+    assert!(updates.iter().all(|(done, total)| done <= total));
+}
+
+/// A shorter-than-declared entry cannot be accepted as a successful extraction.
+#[test]
+fn extraction_rejects_entries_shorter_than_their_listing() {
+    let dir = scratch();
+    let archive = archive_file(dir.path(), &[("data.bin", b"short")]);
+    let root = dir.path().join("root");
+    fs::create_dir_all(&root).expect("root");
+    let mut zip = open_archive(&archive, BDS_LIMITS.label).expect("open archive");
+    let (mut files, _) = plan_extraction(&root, &mut zip, &BDS_LIMITS).expect("plan");
+    let mut job = files.remove(0);
+    job.size += 1;
+    let mut buffer = [0u8; 64];
+    assert!(
+        extract_file(
+            &mut zip,
+            &job,
+            &mut buffer,
+            &BDS_LIMITS,
+            &Mutex::new(0),
+            job.size,
+            &|_, _| {},
+        )
+        .is_err()
+    );
+}
+
 /// Limits apply to the whole listing before anything is written.
 #[test]
 fn listings_over_the_limits_write_nothing() {
