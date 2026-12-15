@@ -233,6 +233,7 @@ pub(super) fn extract_archive(
     let (files, dirs) = plan_extraction(root, &mut open_archive(archive, limits.label)?, limits)?;
     let total = files.iter().fold(0u64, |sum, file| sum.saturating_add(file.size));
     let completed = AtomicU64::new(0);
+    let progress_lock = Mutex::new(());
     progress(0, total);
     for dir in &dirs {
         create_private_dir(dir).map_err(|error| failed(error.to_string()))?;
@@ -263,6 +264,7 @@ pub(super) fn extract_archive(
                     if let Err(error) = extract_file(&mut zip, job, &mut buffer, limits) {
                         return record(error);
                     }
+                    let _progress = lock(&progress_lock);
                     let done = completed.fetch_add(job.size, Ordering::Relaxed).saturating_add(job.size);
                     progress(done.min(total), total);
                 }
