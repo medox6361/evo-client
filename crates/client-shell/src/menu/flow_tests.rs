@@ -686,8 +686,7 @@ fn playing_a_saved_server_does_not_record_join_recency() {
     menu.activate(MenuAction::PlaySaved(0));
 
     assert_eq!(
-        menu.servers[0].last_joined_unix,
-        1_234,
+        menu.servers[0].last_joined_unix, 1_234,
         "saved-server order is controlled by Favorites, not join history"
     );
     assert_eq!(
