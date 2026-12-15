@@ -656,11 +656,11 @@ pub(super) fn install_server_ui(
 }
 
 mod overlay_texture_policy;
+pub(super) use overlay_texture_policy::overlay_texture_layer_limit;
 pub(crate) use overlay_texture_policy::{
     await_overlay_texture_device, initialize_overlay_texture_limit,
     initialize_overlay_texture_limit_default,
 };
-pub(super) use overlay_texture_policy::overlay_texture_layer_limit;
 
 /// Texture keys of the vanilla carrier's materials, set once at startup when the sidecar loads.
 static BASE_MATERIAL_KEYS: std::sync::OnceLock<(

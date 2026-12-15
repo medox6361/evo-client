@@ -52,11 +52,10 @@ pub(crate) fn initialize_overlay_texture_limit_default() {
 }
 
 /// Waits for a requested device; fixtures without renderer setup use conservative limits.
-pub(super) fn overlay_texture_layer_limit() -> u32 {
+pub(in crate::runtime::network) fn overlay_texture_layer_limit() -> u32 {
     let limit = OVERLAY_TEXTURE_LAYER_LIMIT.get().map_or_else(
         || wgpu::Limits::default().max_texture_array_layers,
         |limit| *limit.wait(),
     );
     limit.min(assets::MAX_TEXTURE_LAYERS as u32)
 }
-
