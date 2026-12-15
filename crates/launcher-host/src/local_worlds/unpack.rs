@@ -16,7 +16,6 @@ use zip::ZipArchive;
 use super::{
     bds::release_world_links,
     create_private_dir,
-    download::remove_stale_parts,
     lock,
     provision::{Provisioner, unix_now},
     world::{WorldError, failed},
@@ -151,7 +150,6 @@ impl Provisioner {
 
 /// Removes old installs without making a completed download wait for recursive deletion.
 pub(super) fn prune_old_installs(root: &Path, keep: &str) {
-    remove_stale_parts(&root.join("downloads"), "");
     let newest = fs::read_dir(root)
         .ok()
         .into_iter()
