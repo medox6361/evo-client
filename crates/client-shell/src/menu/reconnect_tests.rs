@@ -87,6 +87,30 @@ fn reconnect_retries_the_consumed_destination_twice_and_preserves_origin() {
 }
 
 #[test]
+fn saved_server_recency_is_committed_only_after_the_world_becomes_live() {
+    let mut menu = MenuRuntime::new(true, 2, "Player".into());
+    let address = "127.0.0.1:19132".to_owned();
+    menu.servers.push(launcher::menu::view::SavedServer {
+        name: "Fixture".into(),
+        address: address.clone(),
+        favorite: false,
+        last_joined_unix: 0,
+    });
+
+    menu.activate(MenuAction::PlaySaved(0));
+    assert_eq!(menu.servers[0].last_joined_unix, 0);
+    assert_eq!(menu.take_join_intent().unwrap().address, address);
+    menu.show_join_failure("Could not connect: refused".into());
+    assert_eq!(menu.servers[0].last_joined_unix, 0);
+
+    menu.show_after_disconnect();
+    menu.activate(MenuAction::PlaySaved(0));
+    menu.take_join_intent().unwrap();
+    menu.show_world();
+    assert!(menu.servers[0].last_joined_unix > 0);
+}
+
+#[test]
 fn failed_connection_offers_retry_without_entering_a_world() {
     let mut menu = MenuRuntime::new(true, 2, "Player".into());
     menu.request_connect("127.0.0.1:19132".into());
