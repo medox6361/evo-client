@@ -132,6 +132,14 @@ fn installing_prunes_old_versions_and_keeps_world_data() {
         .join(format!("bedrock-server-1.26.40.1{PART_SUFFIX}"));
     fs::write(&stale, b"old").expect("stale part");
     provisioner.ensure(&Cancel::never()).expect("ensure");
+    // Install cleanup is deliberately asynchronous so a completed server setup does not wait
+    // for recursive deletion. Wait for that worker before asserting its result.
+    let cleanup_deadline = Instant::now() + Duration::from_secs(10);
+    while (old.exists() || partial.exists() || stale.exists())
+        && Instant::now() < cleanup_deadline
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
     for (path, kept) in [
         (old, false),
         (partial, false),
