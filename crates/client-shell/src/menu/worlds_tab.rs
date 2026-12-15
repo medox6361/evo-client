@@ -502,7 +502,10 @@ impl MenuRuntime {
         self.local_ui.hosted = hosted;
         self.intents.join = Some(client_state::JoinIntent {
             address: name,
-            auth_cache: None,
+            // The launcher core must use the same account mode as this session. A
+            // signed-in local-world join is still authenticated to the local BDS;
+            // using None here makes begin_join reject an authenticated account core.
+            auth_cache: self.launcher_auth_cache(),
             local_world: true,
         });
         self.show_connecting();
@@ -656,6 +659,45 @@ mod tests {
             menu.local_ui.actions.is_empty(),
             "nothing reached the module"
         );
+    }
+
+    #[test]
+    fn local_world_join_uses_the_launcher_accounts_auth_cache() {
+        use launcher_host::auth::test_support::{event_child_holding, supervisor};
+
+        let mut signed_out = MenuRuntime::new(true, 2, "Offline Player".to_owned());
+        assert!(signed_out.launcher_auth_cache().is_none());
+        signed_out.request_local_world_join("Offline world".to_owned(), false);
+        assert!(
+            signed_out
+                .intents
+                .join
+                .as_ref()
+                .is_some_and(|join| join.auth_cache.is_none()),
+            "signed-out local worlds keep the unauthenticated account-core mode"
+        );
+
+        let (child, directory) = event_child_holding(&[]);
+        let auth = supervisor(child, AuthState::Authenticated, true);
+        let mut signed_in = MenuRuntime::new(true, 2, "Signed-in Player".to_owned());
+        signed_in.auth_process = Some(auth);
+        let expected = signed_in.launcher_auth_cache();
+        assert!(
+            expected.is_some(),
+            "the authenticated fixture exposes its cache"
+        );
+        signed_in.request_local_world_join("Authenticated world".to_owned(), false);
+        assert_eq!(
+            signed_in
+                .intents
+                .join
+                .as_ref()
+                .and_then(|join| join.auth_cache.clone()),
+            expected,
+            "local-world joins must match the authenticated launcher core"
+        );
+        drop(signed_in);
+        std::fs::remove_dir_all(directory).unwrap();
     }
 
     #[test]

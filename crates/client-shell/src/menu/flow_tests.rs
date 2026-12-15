@@ -674,6 +674,28 @@ fn death_hardcore_exit_retains_progress_and_never_queues_respawn() {
 }
 
 #[test]
+fn playing_a_saved_server_does_not_record_join_recency() {
+    let mut menu = MenuRuntime::new(true, 2, "Player".into());
+    menu.servers.push(launcher::menu::view::SavedServer {
+        name: "Pinned server".to_owned(),
+        address: "play.example.test:19132".to_owned(),
+        favorite: true,
+        last_joined_unix: 1_234,
+    });
+
+    menu.activate(MenuAction::PlaySaved(0));
+
+    assert_eq!(
+        menu.servers[0].last_joined_unix, 1_234,
+        "saved-server order is controlled by Favorites, not join history"
+    );
+    assert_eq!(
+        menu.intents.join.as_ref().map(|join| join.address.as_str()),
+        Some("play.example.test:19132")
+    );
+}
+
+#[test]
 fn pointer_opened_dialogs_accept_keyboard_confirmation_and_navigation() {
     for remove_saved in [false, true] {
         let mut menu = MenuRuntime::new(true, 2, "Player".into());
