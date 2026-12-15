@@ -145,7 +145,7 @@ pub(crate) struct Provisioner {
     settled: Condvar,
     /// Keeps detection results and their hooks in generation order.
     detect_order: Mutex<()>,
-    ensure_lock: Mutex<()>,
+    ensure_lock: Arc<Mutex<()>>,
 }
 
 #[derive(Default)]
@@ -495,7 +495,11 @@ impl Provisioner {
         }
         lock(&self.state).last_error = None;
         if let Some((binary, version)) = self.installed() {
-            return self.finish_setup(binary, &version, cancel, prepare);
+            let result = self.finish_setup(binary, &version, cancel, prepare);
+            if result.is_ok() {
+                self.prune_old_installs_in_background(&version);
+            }
+            return result;
         }
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -514,8 +518,24 @@ impl Provisioner {
         let binary = self
             .unpack(&archive, &version, &link, &digest, size)
             .map_err(|error| self.fail(error))?;
-        self.prune_old_installs(&version);
-        self.finish_setup(binary, &version, cancel, prepare)
+        let result = self.finish_setup(binary, &version, cancel, prepare);
+        if result.is_ok() {
+            self.prune_old_installs_in_background(&version);
+        }
+        result
+    }
+
+    /// Removes stale server versions away from the world-start critical path.
+    fn prune_old_installs_in_background(&self, keep: &str) {
+        let root = self.root.clone();
+        let ensure_lock = Arc::clone(&self.ensure_lock);
+        let keep = keep.to_owned();
+        let _ = thread::Builder::new()
+            .name("bds-install-cleanup".to_owned())
+            .spawn(move || {
+                let _ensuring = lock(&ensure_lock);
+                super::unpack::prune_old_installs(&root, &keep);
+            });
     }
 
     /// Keeps setup pending until the installed server's runtime preparation has finished. The
