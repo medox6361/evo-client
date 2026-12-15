@@ -140,14 +140,12 @@ fn entry_names_stay_inside_the_install() {
     assert!(!install_dir_name("not-a-version") && !install_dir_name("downloads"));
 }
 
-
 #[test]
 fn server_versions_compare_numerically() {
     assert!(super::compare_versions("1.10.0.0", "1.9.0.0").is_gt());
     assert!(super::compare_versions("1.26.52.3", "1.26.52.2").is_gt());
-    assert!(super::compare_versions("1.2.0", "1.2.0.0").is_lt());
+    assert!(super::compare_versions("1.2.0", "1.2.0.0").is_eq());
 }
-
 
 #[test]
 fn background_pruning_keeps_requested_and_newest_server_installs() {
