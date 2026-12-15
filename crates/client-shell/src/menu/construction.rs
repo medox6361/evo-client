@@ -125,6 +125,7 @@ impl MenuRuntime {
             navigation_focus: navigation::NavigationFocus::default(),
             session_origin: None,
             retry_target: None,
+            pending_saved_server: None,
             name: field_editor(MenuField::Name),
             address: field_editor(MenuField::Address),
             port: field_editor(MenuField::Port),
