@@ -75,9 +75,7 @@ pub use launcher_core::LauncherCoreSlot;
 use servers::{ServerWriter, load_servers};
 pub use video_settings::persist_video_settings;
 
-use std::{
-    path::PathBuf,
-};
+use std::path::PathBuf;
 
 use bevy::prelude::{Commands, ResMut, Resource};
 
