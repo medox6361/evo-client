@@ -147,7 +147,6 @@ impl Provisioner {
         write_private(&partial.join(INSTALL_MANIFEST), &manifest)
             .map_err(|error| failed(error.to_string()))
     }
-
 }
 
 /// Removes old installs without making a completed download wait for recursive deletion.
