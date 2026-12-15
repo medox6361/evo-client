@@ -82,9 +82,9 @@ jobs:
         shell: pwsh
         run: |
           $out = Join-Path $env:GITHUB_WORKSPACE ".local/dist/windows-release"
-          $msi = Get-ChildItem -LiteralPath $out -Filter "Cinnabar-*-x64.msi" | Select-Object -First 1
-          $machineMsi = Get-ChildItem -LiteralPath $out -Filter "Cinnabar-*-x64-machine.msi" | Select-Object -First 1
-          $setup = Get-ChildItem -LiteralPath $out -Filter "Cinnabar-*-x64-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem -LiteralPath $out -Filter "EVO-Launcher-*-x64.msi" | Select-Object -First 1
+          $machineMsi = Get-ChildItem -LiteralPath $out -Filter "EVO-Launcher-*-x64-machine.msi" | Select-Object -First 1
+          $setup = Get-ChildItem -LiteralPath $out -Filter "EVO-Launcher-*-x64-setup.exe" | Select-Object -First 1
           if (-not $msi -or -not $machineMsi -or -not $setup) { throw "Windows installer outputs are incomplete" }
           & "$env:GITHUB_WORKSPACE/packaging/windows/check-setup.ps1" -Setup $setup.FullName -Msi $msi.FullName -Out (Join-Path $env:RUNNER_TEMP "setup-image")
           foreach ($package in @(@{ Msi = $msi; Image = "msi-image" }, @{ Msi = $machineMsi; Image = "machine-msi-image" })) {
@@ -101,10 +101,10 @@ jobs:
           bash packaging/check-payload.sh windows "$root/machine-msi-image"
       - uses: actions/upload-artifact@v7
         with:
-          name: cinnabar-windows-x64
+          name: evo-launcher-windows-x64
           path: |
-            .local/dist/windows-release/Cinnabar-*-x64.msi
-            .local/dist/windows-release/Cinnabar-*-x64-machine.msi
-            .local/dist/windows-release/Cinnabar-*-x64-setup.exe
+            .local/dist/windows-release/EVO-Launcher-*-x64.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-machine.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-setup.exe
           if-no-files-found: error
           retention-days: 14
