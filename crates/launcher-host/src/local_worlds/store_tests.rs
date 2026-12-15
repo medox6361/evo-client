@@ -198,7 +198,7 @@ fn malformed_ids_never_reach_the_filesystem() {
     }
 }
 
-/// The listing reports each world's size on disk without saving it.
+/// The listing reports each world's size and caches it for later listings.
 #[test]
 fn list_reports_world_size() {
     let dir = scratch();
@@ -215,7 +215,8 @@ fn list_reports_world_size() {
     store.touch(&world.id, &Default::default()).expect("touch");
     let raw =
         fs::read_to_string(store.dir(&world.id).expect("dir").join(META_FILE)).expect("metadata");
-    assert!(!raw.contains("size_bytes"), "{raw}");
+    assert!(raw.contains("size_bytes"), "{raw}");
+    assert!(store.saved(&world.id).expect("saved metadata").size_bytes >= 4096);
 }
 
 #[test]
