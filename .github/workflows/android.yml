@@ -1,11 +1,18 @@
 name: Android
 
-# Builds the experimental arm64 APK for Android packaging/release workflow changes, on CI's schedule and on
+# Builds the experimental arm64 APK for Android packaging and runtime changes, on CI's schedule and on
 # demand, so the Android target keeps compiling. The APK is signed with a throwaway key per run;
 # installing a later build means uninstalling first.
 on:
   pull_request:
     paths:
+      - app/**
+      - crates/**
+      - core/**
+      - .cargo/**
+      - Cargo.toml
+      - Cargo.lock
+      - build.rs
       - packaging/android/**
       - packaging/icons/**
       - .github/workflows/android.yml
