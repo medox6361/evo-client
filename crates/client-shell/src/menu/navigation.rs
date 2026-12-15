@@ -62,6 +62,15 @@ impl MenuRuntime {
 
     /// The session is live: the menu gives way to the world.
     pub fn show_world(&mut self) {
+        if let Some(address) = self.pending_saved_server.take()
+            && let Some(server) = self
+                .servers
+                .iter_mut()
+                .find(|server| server.address.eq_ignore_ascii_case(&address))
+        {
+            server.last_joined_unix = super::now_unix();
+            self.save_servers();
+        }
         self.apply_global_resources_on_leave();
         self.reset_death();
         self.visible = false;
@@ -119,6 +128,7 @@ impl MenuRuntime {
 
     /// Leaving a world reveals the Play page retained when it was joined.
     pub fn show_after_disconnect(&mut self) {
+        self.pending_saved_server = None;
         self.reset_death();
         self.retry_target = None;
         self.show_session_origin(MenuScreen::Home);
