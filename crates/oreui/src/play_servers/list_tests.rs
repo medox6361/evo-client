@@ -346,7 +346,6 @@ fn server_list_highlights_fade_for_hover_selection_and_focus_and_can_be_disabled
     assert_eq!(alpha(&frame(&view, false, 3.0, false)), alpha(&end));
 }
 
-
 #[test]
 fn saved_servers_put_favorites_first_then_sort_by_most_recent_join() {
     let mut view = view();
