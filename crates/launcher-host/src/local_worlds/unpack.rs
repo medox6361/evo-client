@@ -195,7 +195,9 @@ pub(super) fn prune_old_installs(root: &Path, keep: &str) {
 /// Compares dotted numeric versions without treating 1.10 as older than 1.9.
 fn compare_versions(left: &str, right: &str) -> std::cmp::Ordering {
     let mut left = left.split('.').map(|part| part.parse::<u64>().unwrap_or(0));
-    let mut right = right.split('.').map(|part| part.parse::<u64>().unwrap_or(0));
+    let mut right = right
+        .split('.')
+        .map(|part| part.parse::<u64>().unwrap_or(0));
     loop {
         match (left.next(), right.next()) {
             (Some(left), Some(right)) => match left.cmp(&right) {
