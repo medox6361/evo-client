@@ -117,6 +117,8 @@ pub struct MenuRuntime {
     /// The Play page beneath the current session's loading and in-game screens.
     session_origin: Option<MenuScreen>,
     retry_target: Option<reconnect::RetryTarget>,
+    /// A saved server whose join is pending; recency is committed only once its world is live.
+    pending_saved_server: Option<String>,
     /// The Add/Edit Server boxes, each typed through the chat editor's caret model.
     name: ui::ChatEditor,
     address: ui::ChatEditor,
@@ -391,6 +393,7 @@ impl MenuRuntime {
 
     /// A cancelled join drops any queued join and returns to the play screen.
     pub fn cancel_join(&mut self) {
+        self.pending_saved_server = None;
         self.intents.join = None;
         self.intents.join_sign_in_deadline = None;
         self.intents.join_sign_in_check = false;
@@ -400,6 +403,7 @@ impl MenuRuntime {
 
     /// Shows local join errors in the world menu and remote errors on the disconnect screen.
     pub fn show_join_failure(&mut self, message: String) {
+        self.pending_saved_server = None;
         if launcher::menu::disconnect::requires_client_update(&message) {
             launcher_host::lifecycle::update::protocol_required();
         }
@@ -630,10 +634,16 @@ impl MenuRuntime {
             }
             MenuAction::PlaySaved(index) => {
                 if index < self.servers.len() {
-                    self.servers[index].last_joined_unix = now_unix();
                     let address = self.servers[index].address.clone();
-                    self.save_servers();
-                    self.request_connect(address);
+                    self.request_connect(address.clone());
+                    if self
+                        .intents
+                        .join
+                        .as_ref()
+                        .is_some_and(|join| join.address == address && !join.local_world)
+                    {
+                        self.pending_saved_server = Some(address);
+                    }
                 }
             }
             MenuAction::PlayFeatured(index) => {
@@ -874,6 +884,7 @@ impl MenuRuntime {
 
     /// Queues a join to `address` for the session controller.
     pub fn request_connect(&mut self, address: String) {
+        self.pending_saved_server = None;
         if self.external.is_some() {
             self.request_external_connect(address);
             return;
