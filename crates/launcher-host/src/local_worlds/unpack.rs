@@ -148,32 +148,66 @@ impl Provisioner {
             .map_err(|error| failed(error.to_string()))
     }
 
-    /// Removes other versions' install folders and every leftover download.
-    pub(super) fn prune_old_installs(&self, keep: &str) {
-        remove_stale_parts(&self.downloads_dir(), "");
-        let Ok(entries) = fs::read_dir(&self.root) else {
-            return;
+}
+
+/// Removes old installs without making a completed download wait for recursive deletion.
+pub(super) fn prune_old_installs(root: &Path, keep: &str) {
+    remove_stale_parts(&root.join("downloads"), "");
+    let newest = fs::read_dir(root)
+        .ok()
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            (name != keep
+                && !name.ends_with(".partial")
+                && install_dir_name(&name)
+                && entry.file_type().is_ok_and(|kind| kind.is_dir())
+                && fs::metadata(entry.path().join(INSTALL_MANIFEST)).is_ok())
+            .then_some(name)
+        })
+        .max_by(|left, right| compare_versions(left, right));
+    let Ok(entries) = fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
         };
-        for entry in entries.flatten() {
-            let Ok(name) = entry.file_name().into_string() else {
-                continue;
-            };
-            if name == keep
-                || !install_dir_name(&name)
-                || !entry.file_type().is_ok_and(|kind| kind.is_dir())
-            {
-                continue;
-            }
-            let dir = entry.path();
-            if !release_world_links(&dir) {
-                tracing::warn!(
-                    "kept the old dedicated server install {name}: its worlds folder is not empty"
-                );
-                continue;
-            }
-            if let Err(error) = fs::remove_dir_all(dir) {
-                tracing::warn!("remove old dedicated server install {name}: {error}");
-            }
+        if name == keep
+            || newest.as_deref() == Some(name.as_str())
+            || !install_dir_name(&name)
+            || !entry.file_type().is_ok_and(|kind| kind.is_dir())
+        {
+            continue;
+        }
+        let dir = entry.path();
+        if !release_world_links(&dir) {
+            tracing::warn!(
+                "kept the old dedicated server install {name}: its worlds folder is not empty"
+            );
+            continue;
+        }
+        if let Err(error) = fs::remove_dir_all(dir) {
+            tracing::warn!("remove old dedicated server install {name}: {error}");
+        }
+    }
+}
+
+/// Compares dotted numeric versions without treating 1.10 as older than 1.9.
+fn compare_versions(left: &str, right: &str) -> std::cmp::Ordering {
+    let mut left = left.split('.').map(|part| part.parse::<u64>().unwrap_or(0));
+    let mut right = right.split('.').map(|part| part.parse::<u64>().unwrap_or(0));
+    loop {
+        match (left.next(), right.next()) {
+            (Some(left), Some(right)) => match left.cmp(&right) {
+                std::cmp::Ordering::Equal => {}
+                order => return order,
+            },
+            (Some(_), None) => return std::cmp::Ordering::Greater,
+            (None, Some(_)) => return std::cmp::Ordering::Less,
+            (None, None) => return std::cmp::Ordering::Equal,
         }
     }
 }
