@@ -122,15 +122,9 @@ impl Provisioner {
         digest: &str,
         size: u64,
     ) -> Result<(), WorldError> {
-        extract_archive_with_progress(
-            partial,
-            archive,
-            &BDS_LIMITS,
-            &|| false,
-            &|done, total| {
-                self.set_op(Some(SetupState::Unpacking), Some(version), done, total);
-            },
-        )?;
+        extract_archive_with_progress(partial, archive, &BDS_LIMITS, &|| false, &|done, total| {
+            self.set_op(Some(SetupState::Unpacking), Some(version), done, total);
+        })?;
         let binary = partial.join(self.binary_name());
         if fs::metadata(&binary).is_err() {
             return Err(failed("dedicated server archive has no server binary"));
