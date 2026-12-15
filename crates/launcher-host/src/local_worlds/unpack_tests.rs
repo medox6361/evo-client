@@ -32,6 +32,35 @@ fn parallel_extraction_writes_every_file() {
     }
 }
 
+/// Parallel extraction reports monotonic byte progress and finishes at the archive's total.
+#[test]
+fn extraction_progress_reaches_the_actual_total() {
+    let dir = scratch();
+    let archive = archive_file(
+        dir.path(),
+        &[("a", b"alpha"), ("b", b"bravo bravo"), ("c", b"charlie")],
+    );
+    let root = dir.path().join("root");
+    let updates = Mutex::new(Vec::new());
+    let total = extract_archive(
+        &root,
+        &archive,
+        &BDS_LIMITS,
+        &|| false,
+        &|done, total| updates.lock().unwrap().push((done, total)),
+    )
+    .expect("extract");
+    let updates = updates.into_inner().unwrap();
+    assert_eq!(updates.first().map(|update| update.0), Some(0));
+    assert_eq!(updates.last().map(|update| update.0), Some(total));
+    assert!(updates.iter().all(|(done, expected)| done <= expected));
+    assert!(
+        updates.windows(2).all(|pair| pair[0].0 <= pair[1].0),
+        "progress must never move backwards: {updates:?}"
+    );
+    assert_eq!(total, 5 + 11 + 7);
+}
+
 /// Limits apply to the whole listing before anything is written.
 #[test]
 fn listings_over_the_limits_write_nothing() {
