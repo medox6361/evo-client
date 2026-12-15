@@ -121,7 +121,20 @@ impl Provisioner {
         digest: &str,
         size: u64,
     ) -> Result<(), WorldError> {
-        extract_archive(partial, archive, &BDS_LIMITS, &|| false)?;
+        extract_archive_with_progress(
+            partial,
+            archive,
+            &BDS_LIMITS,
+            &|| false,
+            &|done, total| {
+                self.set_op(
+                    Some(SetupState::Unpacking),
+                    Some(version),
+                    done,
+                    total,
+                );
+            },
+        )?;
         let binary = partial.join(self.binary_name());
         if fs::metadata(&binary).is_err() {
             return Err(failed("dedicated server archive has no server binary"));
@@ -227,10 +240,23 @@ pub(super) fn extract_archive(
     limits: &UnpackLimits,
     cancelled: &(dyn Fn() -> bool + Sync),
 ) -> Result<u64, WorldError> {
+    extract_archive_with_progress(root, archive, limits, cancelled, &|_, _| {})
+}
+
+/// Extracts an archive and reports verified bytes written, serialized across worker threads.
+pub(super) fn extract_archive_with_progress(
+    root: &Path,
+    archive: &Path,
+    limits: &UnpackLimits,
+    cancelled: &(dyn Fn() -> bool + Sync),
+    on_progress: &(dyn Fn(u64, u64) + Sync),
+) -> Result<u64, WorldError> {
     let (files, dirs) = plan_extraction(root, &mut open_archive(archive, limits.label)?, limits)?;
     // The validated ZIP listing already gives the exact expanded size. Carry it forward so
     // publishing an imported multi-gigabyte world does not recursively rescan every file.
     let expanded_bytes = files.iter().map(|file| file.size).sum();
+    on_progress(0, expanded_bytes);
+    let completed_bytes = Mutex::new(0u64);
     for dir in &dirs {
         create_private_dir(dir).map_err(|error| failed(error.to_string()))?;
     }
@@ -257,7 +283,15 @@ pub(super) fn extract_archive(
                     let Some(job) = files.get(next.fetch_add(1, Ordering::Relaxed)) else {
                         return;
                     };
-                    if let Err(error) = extract_file(&mut zip, job, &mut buffer, limits) {
+                    if let Err(error) = extract_file(
+                        &mut zip,
+                        job,
+                        &mut buffer,
+                        limits,
+                        &completed_bytes,
+                        expanded_bytes,
+                        on_progress,
+                    ) {
                         return record(error);
                     }
                 }
@@ -386,6 +420,9 @@ fn extract_file(
     job: &PlannedFile,
     buffer: &mut [u8],
     limits: &UnpackLimits,
+    completed_bytes: &Mutex<u64>,
+    total_bytes: u64,
+    on_progress: &(dyn Fn(u64, u64) + Sync),
 ) -> Result<(), WorldError> {
     let mut entry = zip.by_index(job.index).map_err(|_| corrupt(limits.label))?;
     let mut options = fs::OpenOptions::new();
@@ -401,7 +438,11 @@ fn extract_file(
     loop {
         let read = entry.read(buffer).map_err(|_| corrupt(limits.label))?;
         if read == 0 {
-            return Ok(());
+            return if written == job.size {
+                Ok(())
+            } else {
+                Err(corrupt(limits.label))
+            };
         }
         written += read as u64;
         if written > job.size {
@@ -409,6 +450,11 @@ fn extract_file(
         }
         out.write_all(&buffer[..read])
             .map_err(|error| failed(error.to_string()))?;
+        {
+            let mut completed = lock(completed_bytes);
+            *completed = completed.saturating_add(read as u64).min(total_bytes);
+            on_progress(*completed, total_bytes);
+        }
     }
 }
 
