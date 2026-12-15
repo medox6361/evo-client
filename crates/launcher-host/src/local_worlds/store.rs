@@ -94,7 +94,12 @@ struct Record<'a> {
     options_unapplied: bool,
     created_unix: i64,
     last_played_unix: i64,
+    #[serde(skip_serializing_if = "is_zero")]
     size_bytes: u64,
+}
+
+fn is_zero(value: &u64) -> bool {
+    *value == 0
 }
 
 /// `world.json` as read: worlds saved before backends or generators existed leave them empty.
