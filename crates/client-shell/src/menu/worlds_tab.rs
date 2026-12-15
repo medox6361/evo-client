@@ -494,6 +494,7 @@ impl MenuRuntime {
     }
 
     pub fn request_local_world_join(&mut self, name: String, hosted: bool) {
+        self.pending_saved_server = None;
         self.retry_target = None;
         self.remember_session_origin();
         self.stop_catalog();
