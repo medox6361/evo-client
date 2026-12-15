@@ -1717,7 +1717,7 @@ func TestAcquisitionBudgetReportsVanillaPackProgress(t *testing.T) {
 	event(minecraft.ResourcePackFinished, chunks, first, 0)
 	event(minecraft.ResourcePackStarted, url, second, 700)
 	event(minecraft.ResourcePackReceived, url, second, 350)
-	event(minecraft.ResourcePackFinished, chunks, second, 0)
+	event(minecraft.ResourcePackFinished, url, second, 0)
 	packs := func(done, total uint32, received, bytes uint64) ConnectProgress {
 		return ConnectProgress{Stage: ConnectStagePacks, PacksDone: done, PacksTotal: total, ReceivedBytes: received, TotalBytes: bytes}
 	}
