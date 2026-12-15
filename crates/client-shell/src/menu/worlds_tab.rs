@@ -559,5 +559,4 @@ fn local_world_host(profile: &MenuProfile, signed_in: bool) -> Host {
 mod play_tab_tests;
 
 
-#[cfg(test)]
-include!("worlds_tab/tests.rs");
+mod tests;
