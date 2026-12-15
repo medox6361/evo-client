@@ -510,7 +510,7 @@ impl Provisioner {
             .map_err(|error| self.fail(error))?;
         // A failed download keeps its part to resume; a downloaded archive is always removed.
         let _archive = RemoveOnDrop(archive.clone());
-        self.set_op(Some(SetupState::Unpacking), Some(&version), size, size);
+        self.set_op(Some(SetupState::Unpacking), Some(&version), 0, 0);
         let binary = self
             .unpack(&archive, &version, &link, &digest, size)
             .map_err(|error| self.fail(error))?;
