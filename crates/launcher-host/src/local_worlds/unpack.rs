@@ -9,14 +9,13 @@ use std::{
     },
 };
 
+use launcher::local_worlds::world::SetupState;
 use serde::{Deserialize, Serialize};
 use zip::ZipArchive;
 
 use super::{
     bds::release_world_links,
-    create_private_dir,
-    download::remove_stale_parts,
-    lock,
+    create_private_dir, lock,
     provision::{Provisioner, unix_now},
     world::{WorldError, failed},
     write_private,
@@ -121,7 +120,9 @@ impl Provisioner {
         digest: &str,
         size: u64,
     ) -> Result<(), WorldError> {
-        extract_archive(partial, archive, &BDS_LIMITS, &|| false)?;
+        extract_archive_with_progress(partial, archive, &BDS_LIMITS, &|| false, &|done, total| {
+            self.set_op(Some(SetupState::Unpacking), Some(version), done, total);
+        })?;
         let binary = partial.join(self.binary_name());
         if fs::metadata(&binary).is_err() {
             return Err(failed("dedicated server archive has no server binary"));
@@ -144,33 +145,68 @@ impl Provisioner {
         write_private(&partial.join(INSTALL_MANIFEST), &manifest)
             .map_err(|error| failed(error.to_string()))
     }
+}
 
-    /// Removes other versions' install folders and every leftover download.
-    pub(super) fn prune_old_installs(&self, keep: &str) {
-        remove_stale_parts(&self.downloads_dir(), "");
-        let Ok(entries) = fs::read_dir(&self.root) else {
-            return;
+/// Removes old installs without making a completed download wait for recursive deletion.
+pub(super) fn prune_old_installs(root: &Path, keep: &str) {
+    let newest = fs::read_dir(root)
+        .ok()
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().into_string().ok()?;
+            (name != keep
+                && !name.ends_with(".partial")
+                && install_dir_name(&name)
+                && entry.file_type().is_ok_and(|kind| kind.is_dir())
+                && fs::metadata(entry.path().join(INSTALL_MANIFEST)).is_ok())
+            .then_some(name)
+        })
+        .max_by(|left, right| compare_versions(left, right));
+    let Ok(entries) = fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
         };
-        for entry in entries.flatten() {
-            let Ok(name) = entry.file_name().into_string() else {
-                continue;
-            };
-            if name == keep
-                || !install_dir_name(&name)
-                || !entry.file_type().is_ok_and(|kind| kind.is_dir())
-            {
-                continue;
-            }
-            let dir = entry.path();
-            if !release_world_links(&dir) {
-                tracing::warn!(
-                    "kept the old dedicated server install {name}: its worlds folder is not empty"
-                );
-                continue;
-            }
-            if let Err(error) = fs::remove_dir_all(dir) {
-                tracing::warn!("remove old dedicated server install {name}: {error}");
-            }
+        if name == keep
+            || newest.as_deref() == Some(name.as_str())
+            || !install_dir_name(&name)
+            || !entry.file_type().is_ok_and(|kind| kind.is_dir())
+        {
+            continue;
+        }
+        let dir = entry.path();
+        if !release_world_links(&dir) {
+            tracing::warn!(
+                "kept the old dedicated server install {name}: its worlds folder is not empty"
+            );
+            continue;
+        }
+        if let Err(error) = fs::remove_dir_all(dir) {
+            tracing::warn!("remove old dedicated server install {name}: {error}");
+        }
+    }
+}
+
+/// Compares dotted numeric versions without treating 1.10 as older than 1.9.
+fn compare_versions(left: &str, right: &str) -> std::cmp::Ordering {
+    let mut left = left.split('.').map(|part| part.parse::<u64>().unwrap_or(0));
+    let mut right = right
+        .split('.')
+        .map(|part| part.parse::<u64>().unwrap_or(0));
+    loop {
+        match (left.next(), right.next()) {
+            (Some(left), Some(right)) => match left.cmp(&right) {
+                std::cmp::Ordering::Equal => {}
+                order => return order,
+            },
+            (Some(0), None) | (None, Some(0)) => {}
+            (Some(_), None) => return std::cmp::Ordering::Greater,
+            (None, Some(_)) => return std::cmp::Ordering::Less,
+            (None, None) => return std::cmp::Ordering::Equal,
         }
     }
 }
@@ -226,8 +262,24 @@ pub(super) fn extract_archive(
     archive: &Path,
     limits: &UnpackLimits,
     cancelled: &(dyn Fn() -> bool + Sync),
-) -> Result<(), WorldError> {
+) -> Result<u64, WorldError> {
+    extract_archive_with_progress(root, archive, limits, cancelled, &|_, _| {})
+}
+
+/// Extracts an archive and reports verified bytes written, serialized across worker threads.
+pub(super) fn extract_archive_with_progress(
+    root: &Path,
+    archive: &Path,
+    limits: &UnpackLimits,
+    cancelled: &(dyn Fn() -> bool + Sync),
+    on_progress: &(dyn Fn(u64, u64) + Sync),
+) -> Result<u64, WorldError> {
     let (files, dirs) = plan_extraction(root, &mut open_archive(archive, limits.label)?, limits)?;
+    // The validated ZIP listing already gives the exact expanded size. Carry it forward so
+    // publishing an imported multi-gigabyte world does not recursively rescan every file.
+    let expanded_bytes = files.iter().map(|file| file.size).sum();
+    on_progress(0, expanded_bytes);
+    let completed_bytes = Mutex::new(0u64);
     for dir in &dirs {
         create_private_dir(dir).map_err(|error| failed(error.to_string()))?;
     }
@@ -254,7 +306,15 @@ pub(super) fn extract_archive(
                     let Some(job) = files.get(next.fetch_add(1, Ordering::Relaxed)) else {
                         return;
                     };
-                    if let Err(error) = extract_file(&mut zip, job, &mut buffer, limits) {
+                    if let Err(error) = extract_file(
+                        &mut zip,
+                        job,
+                        &mut buffer,
+                        limits,
+                        &completed_bytes,
+                        expanded_bytes,
+                        on_progress,
+                    ) {
                         return record(error);
                     }
                 }
@@ -266,7 +326,7 @@ pub(super) fn extract_archive(
         .unwrap_or_else(std::sync::PoisonError::into_inner)
     {
         Some(error) => Err(error),
-        None => Ok(()),
+        None => Ok(expanded_bytes),
     }
 }
 
@@ -383,6 +443,9 @@ fn extract_file(
     job: &PlannedFile,
     buffer: &mut [u8],
     limits: &UnpackLimits,
+    completed_bytes: &Mutex<u64>,
+    total_bytes: u64,
+    on_progress: &(dyn Fn(u64, u64) + Sync),
 ) -> Result<(), WorldError> {
     let mut entry = zip.by_index(job.index).map_err(|_| corrupt(limits.label))?;
     let mut options = fs::OpenOptions::new();
@@ -398,7 +461,11 @@ fn extract_file(
     loop {
         let read = entry.read(buffer).map_err(|_| corrupt(limits.label))?;
         if read == 0 {
-            return Ok(());
+            return if written == job.size {
+                Ok(())
+            } else {
+                Err(corrupt(limits.label))
+            };
         }
         written += read as u64;
         if written > job.size {
@@ -406,6 +473,11 @@ fn extract_file(
         }
         out.write_all(&buffer[..read])
             .map_err(|error| failed(error.to_string()))?;
+        {
+            let mut completed = lock(completed_bytes);
+            *completed = completed.saturating_add(read as u64).min(total_bytes);
+            on_progress(*completed, total_bytes);
+        }
     }
 }
 

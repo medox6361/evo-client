@@ -94,6 +94,12 @@ struct Record<'a> {
     options_unapplied: bool,
     created_unix: i64,
     last_played_unix: i64,
+    #[serde(skip_serializing_if = "is_zero")]
+    size_bytes: u64,
+}
+
+fn is_zero(value: &u64) -> bool {
+    *value == 0
 }
 
 /// `world.json` as read: worlds saved before backends or generators existed leave them empty.
@@ -123,6 +129,8 @@ struct Saved {
     created_unix: i64,
     #[serde(default)]
     last_played_unix: i64,
+    #[serde(default)]
+    size_bytes: u64,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -249,7 +257,7 @@ impl Store {
             created_unix: saved.created_unix,
             last_played_unix: saved.last_played_unix,
             options_unavailable,
-            size_bytes: 0,
+            size_bytes: saved.size_bytes,
         })
     }
 
@@ -319,6 +327,7 @@ impl Store {
         level: &Path,
         world: &NewWorld,
         cancelled: &(dyn Fn() -> bool + Sync),
+        expanded_bytes: u64,
     ) -> Result<World, WorldError> {
         let prepare = |error: io::Error| failed(format!("prepare imported world: {error}"));
         fs::rename(level, staging.dir.join(LEVEL_DIR)).map_err(prepare)?;
@@ -343,12 +352,12 @@ impl Store {
             id = format!("{:016x}", u64::from_be_bytes(random_bytes()?));
         }
         let mut world = new_record(&state, id, world)?;
+        world.size_bytes = expanded_bytes;
         write_record(&staging.dir, &world, &Default::default(), false)?;
         let dir = self.root.join(&world.id);
         fs::rename(&staging.dir, &dir)
             .map_err(|error| failed(format!("publish imported world: {error}")))?;
         drop(state);
-        world.size_bytes = dir_size(&dir);
         world.options_unavailable = matches!(
             super::level_dat::read(&dir.join(LEVEL_DIR).join("level.dat")),
             Ok(LevelData::Oversized)
@@ -374,7 +383,20 @@ impl Store {
                 continue;
             }
             if let Ok(mut world) = self.read(id) {
-                world.size_bytes = dir_size(&entry.path());
+                // Older metadata has no cached size; populate it once, then avoid a full tree
+                // walk on every subsequent menu refresh.
+                if world.size_bytes == 0 {
+                    world.size_bytes = dir_size(&entry.path());
+                    // Upgrade older records lazily so the next listing does not rescan them.
+                    if let Ok(saved) = self.saved(id) {
+                        let _ = write_record(
+                            &entry.path(),
+                            &world,
+                            &saved.pending_options,
+                            saved.options_unapplied,
+                        );
+                    }
+                }
                 worlds.push(world);
             }
         }
@@ -524,6 +546,7 @@ fn write_record(
         options_unapplied,
         created_unix: world.created_unix,
         last_played_unix: world.last_played_unix,
+        size_bytes: world.size_bytes,
     })
     .map_err(|error| failed(error.to_string()))?;
     write_atomic(dir, META_FILE, &raw)

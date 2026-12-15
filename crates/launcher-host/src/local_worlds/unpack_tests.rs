@@ -26,10 +26,60 @@ fn parallel_extraction_writes_every_file() {
         .collect();
     let archive = archive_file(dir.path(), &listing);
     let root = dir.path().join("root");
-    extract_archive(&root, &archive, &BDS_LIMITS, &|| false).expect("extract");
+    let expanded_bytes = extract_archive(&root, &archive, &BDS_LIMITS, &|| false).expect("extract");
+    assert_eq!(
+        expanded_bytes,
+        files.iter().map(|(_, body)| body.len() as u64).sum::<u64>()
+    );
     for (name, body) in &files {
         assert_eq!(&fs::read(root.join(name)).expect(name), body, "{name}");
     }
+}
+
+/// Extraction progress is monotonic and reaches the validated expanded size.
+#[test]
+fn extraction_reports_written_bytes_monotonically() {
+    let dir = scratch();
+    let payload = vec![b'x'; 900_000];
+    let archive = archive_file(dir.path(), &[("world/db/data.bin", payload.as_slice())]);
+    let root = dir.path().join("root");
+    let updates = Mutex::new(Vec::new());
+    let expanded =
+        extract_archive_with_progress(&root, &archive, &BDS_LIMITS, &|| false, &|done, total| {
+            lock(&updates).push((done, total))
+        })
+        .expect("extract");
+    let updates = lock(&updates);
+    assert_eq!(updates.first(), Some(&(0, expanded)));
+    assert_eq!(updates.last(), Some(&(expanded, expanded)));
+    assert!(updates.windows(2).all(|pair| pair[0].0 <= pair[1].0));
+    assert!(updates.iter().all(|(done, total)| done <= total));
+}
+
+/// A shorter-than-declared entry cannot be accepted as a successful extraction.
+#[test]
+fn extraction_rejects_entries_shorter_than_their_listing() {
+    let dir = scratch();
+    let archive = archive_file(dir.path(), &[("data.bin", b"short")]);
+    let root = dir.path().join("root");
+    fs::create_dir_all(&root).expect("root");
+    let mut zip = open_archive(&archive, BDS_LIMITS.label).expect("open archive");
+    let (mut files, _) = plan_extraction(&root, &mut zip, &BDS_LIMITS).expect("plan");
+    let mut job = files.remove(0);
+    job.size += 1;
+    let mut buffer = [0u8; 64];
+    assert!(
+        extract_file(
+            &mut zip,
+            &job,
+            &mut buffer,
+            &BDS_LIMITS,
+            &Mutex::new(0),
+            job.size,
+            &|_, _| {},
+        )
+        .is_err()
+    );
 }
 
 /// Limits apply to the whole listing before anything is written.
@@ -87,4 +137,26 @@ fn entry_names_stay_inside_the_install() {
     }
     assert!(install_dir_name("1.26.52.3") && install_dir_name("1.26.41.0.partial"));
     assert!(!install_dir_name("not-a-version") && !install_dir_name("downloads"));
+}
+
+#[test]
+fn server_versions_compare_numerically() {
+    assert!(super::compare_versions("1.10.0.0", "1.9.0.0").is_gt());
+    assert!(super::compare_versions("1.26.52.3", "1.26.52.2").is_gt());
+    assert!(super::compare_versions("1.2.0", "1.2.0.0").is_eq());
+}
+
+#[test]
+fn background_pruning_keeps_requested_and_newest_server_installs() {
+    let dir = scratch();
+    for version in ["1.0.0.0", "1.9.0.0", "1.10.0.0"] {
+        let install = dir.path().join(version);
+        fs::create_dir_all(&install).expect("install");
+        fs::write(install.join(INSTALL_MANIFEST), b"{}").expect("manifest");
+        fs::write(install.join("bedrock_server"), b"server").expect("binary");
+    }
+    super::prune_old_installs(dir.path(), "1.0.0.0");
+    assert!(dir.path().join("1.0.0.0").is_dir());
+    assert!(dir.path().join("1.10.0.0").is_dir());
+    assert!(!dir.path().join("1.9.0.0").exists());
 }

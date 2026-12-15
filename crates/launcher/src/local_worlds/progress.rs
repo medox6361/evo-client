@@ -99,11 +99,18 @@ pub fn progress(status: Option<&WorldStatus>, world: &str) -> Progress {
                 },
             }
         }
-        SetupState::Unpacking => Progress {
-            stage: Stage::InstallingServer,
-            fraction: None,
-            detail: setup.version.clone().unwrap_or_default(),
-        },
+        SetupState::Unpacking => {
+            let (done, total) = (setup.bytes_done, setup.bytes_total);
+            Progress {
+                stage: Stage::InstallingServer,
+                fraction: (total > 0).then(|| (done.min(total) as f64 / total as f64) as f32),
+                detail: if total > 0 {
+                    format!("{:.1} / {:.1} MB", megabytes(done), megabytes(total))
+                } else {
+                    setup.version.clone().unwrap_or_default()
+                },
+            }
+        }
         _ => starting,
     }
 }
@@ -170,6 +177,17 @@ mod tests {
         running.state = WorldState::Running;
         assert_eq!(progress(Some(&running), "W").stage, Stage::Connecting);
         assert_eq!(progress(None, "W").stage, Stage::StartingServer);
+    }
+
+    #[test]
+    fn unpacking_reports_bytes_written_instead_of_staying_indeterminate() {
+        let mut unpacking = setup(SetupState::Unpacking);
+        unpacking.bytes_done = 25 * 1024 * 1024;
+        unpacking.bytes_total = 100 * 1024 * 1024;
+        let shown = progress(Some(&status(Backend::Bds, Some(unpacking))), "W");
+        assert_eq!(shown.stage, Stage::InstallingServer);
+        assert_eq!(shown.fraction, Some(0.25));
+        assert_eq!(shown.detail, "25.0 / 100.0 MB");
     }
 
     #[test]
