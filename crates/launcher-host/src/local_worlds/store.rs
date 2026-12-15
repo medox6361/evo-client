@@ -94,6 +94,7 @@ struct Record<'a> {
     options_unapplied: bool,
     created_unix: i64,
     last_played_unix: i64,
+    size_bytes: u64,
 }
 
 /// `world.json` as read: worlds saved before backends or generators existed leave them empty.
@@ -123,6 +124,8 @@ struct Saved {
     created_unix: i64,
     #[serde(default)]
     last_played_unix: i64,
+    #[serde(default)]
+    size_bytes: u64,
 }
 
 #[derive(Default, Deserialize, Serialize)]
@@ -249,7 +252,7 @@ impl Store {
             created_unix: saved.created_unix,
             last_played_unix: saved.last_played_unix,
             options_unavailable,
-            size_bytes: 0,
+            size_bytes: saved.size_bytes,
         })
     }
 
@@ -344,14 +347,12 @@ impl Store {
             id = format!("{:016x}", u64::from_be_bytes(random_bytes()?));
         }
         let mut world = new_record(&state, id, world)?;
+        world.size_bytes = expanded_bytes;
         write_record(&staging.dir, &world, &Default::default(), false)?;
         let dir = self.root.join(&world.id);
         fs::rename(&staging.dir, &dir)
             .map_err(|error| failed(format!("publish imported world: {error}")))?;
         drop(state);
-        // `expanded_bytes` comes from the archive's validated listing. Walking the newly
-        // published tree here can take minutes for large worlds after extraction reaches 100%.
-        world.size_bytes = expanded_bytes;
         world.options_unavailable = matches!(
             super::level_dat::read(&dir.join(LEVEL_DIR).join("level.dat")),
             Ok(LevelData::Oversized)
@@ -377,7 +378,11 @@ impl Store {
                 continue;
             }
             if let Ok(mut world) = self.read(id) {
-                world.size_bytes = dir_size(&entry.path());
+                // Older metadata has no cached size; populate it once, then avoid a full tree
+                // walk on every subsequent menu refresh.
+                if world.size_bytes == 0 {
+                    world.size_bytes = dir_size(&entry.path());
+                }
                 worlds.push(world);
             }
         }
@@ -527,6 +532,7 @@ fn write_record(
         options_unapplied,
         created_unix: world.created_unix,
         last_played_unix: world.last_played_unix,
+        size_bytes: world.size_bytes,
     })
     .map_err(|error| failed(error.to_string()))?;
     write_atomic(dir, META_FILE, &raw)
