@@ -4,6 +4,19 @@ name: Android
 # demand, so the Android target keeps compiling. The APK is signed with a throwaway key per run;
 # installing a later build means uninstalling first.
 on:
+  push:
+    paths:
+      - app/**
+      - crates/**
+      - core/**
+      - .cargo/**
+      - Cargo.toml
+      - Cargo.lock
+      - build.rs
+      - packaging/android/**
+      - packaging/icons/**
+      - .github/workflows/android.yml
+      - .github/workflows/package.yml
   pull_request:
     paths:
       - app/**
