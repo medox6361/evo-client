@@ -318,6 +318,7 @@ impl Store {
         staging: &Staging,
         level: &Path,
         world: &NewWorld,
+        extracted_bytes: u64,
         cancelled: &(dyn Fn() -> bool + Sync),
     ) -> Result<World, WorldError> {
         let prepare = |error: io::Error| failed(format!("prepare imported world: {error}"));
@@ -348,7 +349,12 @@ impl Store {
         fs::rename(&staging.dir, &dir)
             .map_err(|error| failed(format!("publish imported world: {error}")))?;
         drop(state);
-        world.size_bytes = dir_size(&dir);
+        let metadata_bytes = fs::metadata(dir.join(META_FILE)).map_or(0, |metadata| metadata.len());
+        let copied_thumbnail_bytes =
+            fs::metadata(dir.join(THUMBNAIL_FILE)).map_or(0, |metadata| metadata.len());
+        world.size_bytes = extracted_bytes
+            .saturating_add(metadata_bytes)
+            .saturating_add(copied_thumbnail_bytes);
         world.options_unavailable = matches!(
             super::level_dat::read(&dir.join(LEVEL_DIR).join("level.dat")),
             Ok(LevelData::Oversized)
