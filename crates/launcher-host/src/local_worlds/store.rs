@@ -382,6 +382,15 @@ impl Store {
                 // walk on every subsequent menu refresh.
                 if world.size_bytes == 0 {
                     world.size_bytes = dir_size(&entry.path());
+                    // Upgrade older records lazily so the next listing does not rescan them.
+                    if let Ok(saved) = self.saved(id) {
+                        let _ = write_record(
+                            &entry.path(),
+                            &world,
+                            &saved.pending_options,
+                            saved.options_unapplied,
+                        );
+                    }
                 }
                 worlds.push(world);
             }
