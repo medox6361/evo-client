@@ -139,3 +139,11 @@ fn entry_names_stay_inside_the_install() {
     assert!(install_dir_name("1.26.52.3") && install_dir_name("1.26.41.0.partial"));
     assert!(!install_dir_name("not-a-version") && !install_dir_name("downloads"));
 }
+
+
+#[test]
+fn server_versions_compare_numerically() {
+    assert!(super::compare_versions("1.10.0.0", "1.9.0.0").is_gt());
+    assert!(super::compare_versions("1.26.52.3", "1.26.52.2").is_gt());
+    assert!(super::compare_versions("1.2.0", "1.2.0.0").is_lt());
+}
