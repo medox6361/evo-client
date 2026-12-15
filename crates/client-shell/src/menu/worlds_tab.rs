@@ -682,7 +682,10 @@ mod tests {
         let mut signed_in = MenuRuntime::new(true, 2, "Signed-in Player".to_owned());
         signed_in.auth_process = Some(auth);
         let expected = signed_in.launcher_auth_cache();
-        assert!(expected.is_some(), "the authenticated fixture exposes its cache");
+        assert!(
+            expected.is_some(),
+            "the authenticated fixture exposes its cache"
+        );
         signed_in.request_local_world_join("Authenticated world".to_owned(), false);
         assert_eq!(
             signed_in
