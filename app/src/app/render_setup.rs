@@ -7,7 +7,7 @@ mod guarded;
 mod selection;
 
 use bevy::{
-    render::settings::WgpuSettings,
+    render::{RenderApp, RenderStartup, settings::WgpuSettings},
     window::{PresentMode, Window, WindowResizeConstraints},
 };
 
@@ -90,10 +90,20 @@ fn install_result(
 
 /// Returns renderer failures before application systems can require GPU resources.
 pub(super) fn finish(app: &mut bevy::prelude::App) -> anyhow::Result<()> {
-    match app.world_mut().remove_resource::<StartupFailure>() {
-        Some(failure) => Err(failure.0.context("Renderer startup failed")),
-        None => Ok(()),
+    if let Some(failure) = app.world_mut().remove_resource::<StartupFailure>() {
+        return Err(failure.0.context("Renderer startup failed"));
     }
+    if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
+        // Pack compilation waits for this once the client starts receiving server resources.
+        render_app.add_systems(
+            RenderStartup,
+            crate::runtime::network::initialize_overlay_texture_limit,
+        );
+    } else {
+        // A disabled renderer must not leave any pack worker waiting on an unset OnceLock.
+        crate::runtime::network::initialize_overlay_texture_limit_default();
+    }
+    Ok(())
 }
 
 /// Preserves graphics recovery when a non-renderer prerequisite fails before the event loop.
