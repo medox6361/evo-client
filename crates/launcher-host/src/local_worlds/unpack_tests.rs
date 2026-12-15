@@ -26,8 +26,7 @@ fn parallel_extraction_writes_every_file() {
         .collect();
     let archive = archive_file(dir.path(), &listing);
     let root = dir.path().join("root");
-    let expanded_bytes =
-        extract_archive(&root, &archive, &BDS_LIMITS, &|| false).expect("extract");
+    let expanded_bytes = extract_archive(&root, &archive, &BDS_LIMITS, &|| false).expect("extract");
     assert_eq!(
         expanded_bytes,
         files.iter().map(|(_, body)| body.len() as u64).sum::<u64>()
@@ -45,14 +44,11 @@ fn extraction_reports_written_bytes_monotonically() {
     let archive = archive_file(dir.path(), &[("world/db/data.bin", payload.as_slice())]);
     let root = dir.path().join("root");
     let updates = Mutex::new(Vec::new());
-    let expanded = extract_archive_with_progress(
-        &root,
-        &archive,
-        &BDS_LIMITS,
-        &|| false,
-        &|done, total| lock(&updates).push((done, total)),
-    )
-    .expect("extract");
+    let expanded =
+        extract_archive_with_progress(&root, &archive, &BDS_LIMITS, &|| false, &|done, total| {
+            lock(&updates).push((done, total))
+        })
+        .expect("extract");
     let updates = lock(&updates);
     assert_eq!(updates.first(), Some(&(0, expanded)));
     assert_eq!(updates.last(), Some(&(expanded, expanded)));
