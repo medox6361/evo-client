@@ -226,8 +226,11 @@ pub(super) fn extract_archive(
     archive: &Path,
     limits: &UnpackLimits,
     cancelled: &(dyn Fn() -> bool + Sync),
-) -> Result<(), WorldError> {
+) -> Result<u64, WorldError> {
     let (files, dirs) = plan_extraction(root, &mut open_archive(archive, limits.label)?, limits)?;
+    // The validated ZIP listing already gives the exact expanded size. Carry it forward so
+    // publishing an imported multi-gigabyte world does not recursively rescan every file.
+    let expanded_bytes = files.iter().map(|file| file.size).sum();
     for dir in &dirs {
         create_private_dir(dir).map_err(|error| failed(error.to_string()))?;
     }
@@ -266,7 +269,7 @@ pub(super) fn extract_archive(
         .unwrap_or_else(std::sync::PoisonError::into_inner)
     {
         Some(error) => Err(error),
-        None => Ok(()),
+        None => Ok(expanded_bytes),
     }
 }
 
