@@ -665,11 +665,7 @@ pub(crate) fn await_overlay_texture_device() {
 }
 
 /// Publishes the active device's texture policy and array limit to pack workers.
-fn publish_overlay_texture_policy(
-    max_dimension_2d: u32,
-    max_array_layers: u32,
-    memory_bytes: u64,
-) {
+fn publish_overlay_texture_policy(max_dimension_2d: u32, max_array_layers: u32, memory_bytes: u64) {
     assets::texture::policy::set_device_policy(max_dimension_2d);
     assets::texture::policy::set_terrain_device_policy(
         max_dimension_2d,
