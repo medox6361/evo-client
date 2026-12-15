@@ -189,8 +189,14 @@ func (budget *resourcePackAcquisitionBudget) reportLocked() {
 	if budget.onProgress == nil || budget.done {
 		return
 	}
+	// Do not leave the client on a full download bar while the dialer waits for StartGame.
+	// Cache hits reduce packs; completed transfers catch up with the remaining count.
+	stage := ConnectStagePacks
+	if budget.finished >= budget.packs {
+		stage = ConnectStageConnecting
+	}
 	budget.onProgress(ConnectProgress{
-		Stage:         ConnectStagePacks,
+		Stage:         stage,
 		PacksDone:     budget.finished,
 		PacksTotal:    max(budget.packs, budget.finished),
 		ReceivedBytes: budget.received,
