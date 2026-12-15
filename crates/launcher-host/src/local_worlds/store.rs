@@ -319,6 +319,7 @@ impl Store {
         level: &Path,
         world: &NewWorld,
         cancelled: &(dyn Fn() -> bool + Sync),
+        expanded_bytes: u64,
     ) -> Result<World, WorldError> {
         let prepare = |error: io::Error| failed(format!("prepare imported world: {error}"));
         fs::rename(level, staging.dir.join(LEVEL_DIR)).map_err(prepare)?;
@@ -348,7 +349,9 @@ impl Store {
         fs::rename(&staging.dir, &dir)
             .map_err(|error| failed(format!("publish imported world: {error}")))?;
         drop(state);
-        world.size_bytes = dir_size(&dir);
+        // `expanded_bytes` comes from the archive's validated listing. Walking the newly
+        // published tree here can take minutes for large worlds after extraction reaches 100%.
+        world.size_bytes = expanded_bytes;
         world.options_unavailable = matches!(
             super::level_dat::read(&dir.join(LEVEL_DIR).join("level.dat")),
             Ok(LevelData::Oversized)
