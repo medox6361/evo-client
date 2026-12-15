@@ -54,7 +54,7 @@ pub(super) fn import(
 ) -> Result<World, WorldError> {
     let staging = store.staging()?;
     let unpacked = staging.unpacked();
-    extract_archive(&unpacked, archive, limits, cancelled)?;
+    let extracted_bytes = extract_archive(&unpacked, archive, limits, cancelled, &|_, _| {})?;
     let level = world_root(&unpacked)?;
     let settings = read_level_dat(&level.join(LEVEL_DAT));
     if backend != Backend::Bds {
@@ -83,6 +83,7 @@ pub(super) fn import(
             backend: Some(backend),
             seed: settings.seed,
         },
+        extracted_bytes,
         cancelled,
     )
 }
