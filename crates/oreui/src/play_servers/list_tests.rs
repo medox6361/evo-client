@@ -345,3 +345,47 @@ fn server_list_highlights_fade_for_hover_selection_and_focus_and_can_be_disabled
     view.hovered = Some(action);
     assert_eq!(alpha(&frame(&view, false, 3.0, false)), alpha(&end));
 }
+
+
+#[test]
+fn saved_servers_put_favorites_first_then_sort_by_most_recent_join() {
+    let mut view = view();
+    view.servers = vec![
+        launcher::menu::SavedServer {
+            name: "Earlier".into(),
+            address: "earlier.test".into(),
+            favorite: false,
+            last_joined_unix: 100,
+        },
+        launcher::menu::SavedServer {
+            name: "Latest".into(),
+            address: "latest.test".into(),
+            favorite: false,
+            last_joined_unix: 300,
+        },
+        launcher::menu::SavedServer {
+            name: "Favorite".into(),
+            address: "favorite.test".into(),
+            favorite: true,
+            last_joined_unix: 10,
+        },
+        launcher::menu::SavedServer {
+            name: "Same timestamp".into(),
+            address: "same.test".into(),
+            favorite: false,
+            last_joined_unix: 300,
+        },
+    ]
+    .into();
+
+    let order: Vec<_> = render(&view)
+        .into_iter()
+        .filter_map(|(action, _)| match action {
+            MenuAction::SelectSaved(index) => Some(index),
+            _ => None,
+        })
+        .collect();
+
+    // Favorites remain pinned. Equal timestamps keep their original order.
+    assert_eq!(order, [2, 1, 3, 0]);
+}
