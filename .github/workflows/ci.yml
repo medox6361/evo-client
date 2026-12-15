@@ -152,20 +152,6 @@ jobs:
           components: rustfmt
       - name: Check formatting
         run: cargo fmt --check
-        continue-on-error: true
-      - name: Capture rustfmt patch
-        if: always()
-        shell: bash
-        run: |
-          cargo fmt
-          git diff -- '*.rs' > "$RUNNER_TEMP/rustfmt.patch"
-          cat "$RUNNER_TEMP/rustfmt.patch" >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload rustfmt patch
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: rustfmt-patch
-          path: ${{ runner.temp }}/rustfmt.patch
       - name: Restore Rust build cache
         uses: ./.github/actions/build-cache
       - name: Plan affected checks
