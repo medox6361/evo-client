@@ -204,6 +204,7 @@ fn compare_versions(left: &str, right: &str) -> std::cmp::Ordering {
                 std::cmp::Ordering::Equal => {}
                 order => return order,
             },
+            (Some(0), None) | (None, Some(0)) => {}
             (Some(_), None) => return std::cmp::Ordering::Greater,
             (None, Some(_)) => return std::cmp::Ordering::Less,
             (None, None) => return std::cmp::Ordering::Equal,
