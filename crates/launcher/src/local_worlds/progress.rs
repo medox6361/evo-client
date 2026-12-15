@@ -110,7 +110,7 @@ pub fn progress(status: Option<&WorldStatus>, world: &str) -> Progress {
                     setup.version.clone().unwrap_or_default()
                 },
             }
-        },
+        }
         _ => starting,
     }
 }
