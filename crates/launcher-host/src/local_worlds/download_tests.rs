@@ -134,10 +134,9 @@ fn installing_prunes_old_versions_and_keeps_world_data() {
     provisioner.ensure(&Cancel::never()).expect("ensure");
     // Install cleanup is deliberately asynchronous so a completed server setup does not wait
     // for recursive deletion. Wait for that worker before asserting its result.
+    let cleanup_pending = || old.exists() || partial.exists() || stale.exists();
     let cleanup_deadline = Instant::now() + Duration::from_secs(10);
-    while (old.exists() || partial.exists() || stale.exists())
-        && Instant::now() < cleanup_deadline
-    {
+    while cleanup_pending() && Instant::now() < cleanup_deadline {
         std::thread::sleep(Duration::from_millis(10));
     }
     for (path, kept) in [
