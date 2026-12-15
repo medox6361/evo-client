@@ -128,12 +128,7 @@ impl Provisioner {
             &BDS_LIMITS,
             &|| false,
             &|done, total| {
-                self.set_op(
-                    Some(SetupState::Unpacking),
-                    Some(version),
-                    done,
-                    total,
-                );
+                self.set_op(Some(SetupState::Unpacking), Some(version), done, total);
             },
         )?;
         let binary = partial.join(self.binary_name());
