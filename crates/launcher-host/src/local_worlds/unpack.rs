@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Mutex,
-        atomic::{AtomicUsize, Ordering},
+        atomic::{AtomicU64, AtomicUsize, Ordering},
     },
 };
 
@@ -121,7 +121,9 @@ impl Provisioner {
         digest: &str,
         size: u64,
     ) -> Result<(), WorldError> {
-        extract_archive(partial, archive, &BDS_LIMITS, &|| false)?;
+        extract_archive(partial, archive, &BDS_LIMITS, &|| false, &|done, total| {
+            self.set_op(Some(super::world::SetupState::Unpacking), Some(version), done, total);
+        })?;
         let binary = partial.join(self.binary_name());
         if fs::metadata(&binary).is_err() {
             return Err(failed("dedicated server archive has no server binary"));
@@ -226,8 +228,12 @@ pub(super) fn extract_archive(
     archive: &Path,
     limits: &UnpackLimits,
     cancelled: &(dyn Fn() -> bool + Sync),
-) -> Result<(), WorldError> {
+    progress: &(dyn Fn(u64, u64) + Sync),
+) -> Result<u64, WorldError> {
     let (files, dirs) = plan_extraction(root, &mut open_archive(archive, limits.label)?, limits)?;
+    let total = files.iter().fold(0u64, |sum, file| sum.saturating_add(file.size));
+    let completed = AtomicU64::new(0);
+    progress(0, total);
     for dir in &dirs {
         create_private_dir(dir).map_err(|error| failed(error.to_string()))?;
     }
@@ -257,6 +263,8 @@ pub(super) fn extract_archive(
                     if let Err(error) = extract_file(&mut zip, job, &mut buffer, limits) {
                         return record(error);
                     }
+                    let done = completed.fetch_add(job.size, Ordering::Relaxed).saturating_add(job.size);
+                    progress(done.min(total), total);
                 }
             });
         }
@@ -266,7 +274,7 @@ pub(super) fn extract_archive(
         .unwrap_or_else(std::sync::PoisonError::into_inner)
     {
         Some(error) => Err(error),
-        None => Ok(()),
+        None => Ok(total),
     }
 }
 
