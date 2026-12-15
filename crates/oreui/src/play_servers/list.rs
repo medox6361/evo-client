@@ -146,7 +146,22 @@ fn entries(view: &MenuView, group: ServerGroup) -> Vec<usize> {
         ServerGroup::Creator => group_entries(view, "creator"),
         ServerGroup::Saved => (0..view.servers.len()).collect(),
     };
-    indices.sort_by_key(|&index| !pinned(view, group, index));
+    // Keep pinned entries first. Within the saved-server group, surface the
+    // most recently joined servers next; stable sorting preserves the user's
+    // existing order when timestamps are equal.
+    indices.sort_by(|&left, &right| {
+        pinned(view, group, right)
+            .cmp(&pinned(view, group, left))
+            .then_with(|| {
+                if group == ServerGroup::Saved {
+                    view.servers[right]
+                        .last_joined_unix
+                        .cmp(&view.servers[left].last_joined_unix)
+                } else {
+                    std::cmp::Ordering::Equal
+                }
+            })
+    });
     indices
 }
 
