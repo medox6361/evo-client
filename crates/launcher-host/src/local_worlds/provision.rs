@@ -187,7 +187,7 @@ impl Provisioner {
             state: Mutex::default(),
             settled: Condvar::new(),
             detect_order: Mutex::new(()),
-            ensure_lock: Mutex::new(()),
+            ensure_lock: Arc::new(Mutex::new(())),
         }
     }
 
