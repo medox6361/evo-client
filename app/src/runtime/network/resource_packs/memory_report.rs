@@ -6,6 +6,7 @@
 //! cinnabar --features reports --lib pack_compile_memory_report -- --nocapture`.
 
 use super::fingerprint_bench::{install_join_carriers, join_fixture, join_handoff};
+use super::overlay_texture_policy::OVERLAY_TEXTURE_LAYER_LIMIT;
 use super::*;
 use pack_runtime::reload_diff::Changes;
 
