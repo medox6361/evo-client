@@ -15,8 +15,7 @@ use zip::ZipArchive;
 
 use super::{
     bds::release_world_links,
-    create_private_dir,
-    lock,
+    create_private_dir, lock,
     provision::{Provisioner, unix_now},
     world::{WorldError, failed},
     write_private,
