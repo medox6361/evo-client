@@ -26,7 +26,8 @@ fn parallel_extraction_writes_every_file() {
         .collect();
     let archive = archive_file(dir.path(), &listing);
     let root = dir.path().join("root");
-    extract_archive(&root, &archive, &BDS_LIMITS, &|| false).expect("extract");
+    let expanded_bytes = extract_archive(&root, &archive, &BDS_LIMITS, &|| false).expect("extract");
+    assert_eq!(expanded_bytes, files.iter().map(|(_, body)| body.len() as u64).sum::<u64>());
     for (name, body) in &files {
         assert_eq!(&fs::read(root.join(name)).expect(name), body, "{name}");
     }
