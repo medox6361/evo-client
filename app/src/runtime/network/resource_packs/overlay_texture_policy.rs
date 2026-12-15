@@ -1,5 +1,5 @@
 /// The renderer's requested device limit, installed before a session can compile packs.
-static OVERLAY_TEXTURE_LAYER_LIMIT: std::sync::OnceLock<std::sync::OnceLock<u32>> =
+pub(super) static OVERLAY_TEXTURE_LAYER_LIMIT: std::sync::OnceLock<std::sync::OnceLock<u32>> =
     std::sync::OnceLock::new();
 
 /// Makes direct-connect pack workers wait until startup publishes the actual device limit.

@@ -656,6 +656,7 @@ pub(super) fn install_server_ui(
 }
 
 mod overlay_texture_policy;
+use overlay_texture_policy::OVERLAY_TEXTURE_LAYER_LIMIT;
 pub(super) use overlay_texture_policy::overlay_texture_layer_limit;
 pub(crate) use overlay_texture_policy::{
     await_overlay_texture_device, initialize_overlay_texture_limit,
