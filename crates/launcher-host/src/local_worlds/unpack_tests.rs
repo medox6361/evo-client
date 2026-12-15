@@ -42,10 +42,7 @@ fn parallel_extraction_writes_every_file() {
 fn extraction_reports_written_bytes_monotonically() {
     let dir = scratch();
     let payload = vec![b'x'; 900_000];
-    let archive = archive_file(
-        dir.path(),
-        &[("world/db/data.bin", payload.as_slice())],
-    );
+    let archive = archive_file(dir.path(), &[("world/db/data.bin", payload.as_slice())]);
     let root = dir.path().join("root");
     let updates = Mutex::new(Vec::new());
     let expanded = extract_archive_with_progress(
