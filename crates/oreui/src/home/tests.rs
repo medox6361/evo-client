@@ -138,7 +138,7 @@ fn brand_sits_above_translucent_panels_and_footer_names_game_and_protocol() {
         .replace(' ', "");
     assert!(text.contains(&format!(
         "{}{}",
-        launcher::PRODUCT_NAME,
+        launcher::PRODUCT_NAME.replace(' ', ""),
         launcher::PRODUCT_VERSION
     )));
     assert!(text.contains(protocol::GAME_VERSION));
@@ -301,6 +301,25 @@ fn update_ready_notice_leaves_quit_and_play_reachable() {
         !hits.iter().any(
             |(action, _)| *action == MenuAction::Update(launcher::menu::updates::Action::Later)
         )
+    );
+}
+
+#[test]
+fn home_play_action_uses_the_minecraft_green_face() {
+    let view = view();
+    let (_, hits, nodes) = paint(HashMap::new(), |canvas| {
+        draw(canvas, &view, [1280.0, 720.0], None, &|_| None).unwrap();
+    });
+    assert!(
+        hits.iter()
+            .any(|(action, _)| *action == MenuAction::Navigate(MenuScreen::Play))
+    );
+    assert!(
+        nodes.iter().any(|node| matches!(
+            node.visual(),
+            UiVisual::Solid { color, .. } if *color == ui::oreui_theme::HOME_PLAY_ROLE.fill
+        )),
+        "the home Play button should use the EVO green primary face"
     );
 }
 

@@ -75,10 +75,7 @@ pub use launcher_core::LauncherCoreSlot;
 use servers::{ServerWriter, load_servers};
 pub use video_settings::persist_video_settings;
 
-use std::{
-    path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::path::PathBuf;
 
 use bevy::prelude::{Commands, ResMut, Resource};
 
@@ -630,9 +627,7 @@ impl MenuRuntime {
             }
             MenuAction::PlaySaved(index) => {
                 if index < self.servers.len() {
-                    self.servers[index].last_joined_unix = now_unix();
                     let address = self.servers[index].address.clone();
-                    self.save_servers();
                     self.request_connect(address);
                 }
             }
@@ -921,14 +916,6 @@ impl Drop for MenuRuntime {
         self.stop_sign_in();
         self.stop_catalog();
     }
-}
-
-/// Condenses a runtime error into something that fits the menu message area.
-fn now_unix() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_secs()
 }
 
 use client_state::{JoinIntent, SessionStatus};

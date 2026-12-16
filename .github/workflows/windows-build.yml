@@ -1,0 +1,110 @@
+name: Windows
+
+# Build the complete Windows x64 installer for source changes, without publishing a release.
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - app/**
+      - crates/**
+      - core/**
+      - .cargo/**
+      - Cargo.toml
+      - Cargo.lock
+      - build.rs
+      - Makefile
+      - packaging/**
+      - .github/workflows/windows-build.yml
+  pull_request:
+    paths:
+      - app/**
+      - crates/**
+      - core/**
+      - .cargo/**
+      - Cargo.toml
+      - Cargo.lock
+      - build.rs
+      - Makefile
+      - packaging/**
+      - .github/workflows/windows-build.yml
+  workflow_dispatch:
+
+concurrency:
+  group: windows-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_RELEASE_DEBUG: "line-tables-only"
+  CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO: "packed"
+  CARGO_PROFILE_RELEASE_STRIP: "debuginfo"
+
+jobs:
+  windows:
+    name: Windows x64 installer
+    runs-on: windows-2025
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@1.99.0
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Install WiX, ImageMagick and make
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          & "$env:USERPROFILE\\.dotnet\\tools\\wix.exe" extension add -g WixToolset.BootstrapperApplications.wixext/5.0.2
+          choco install imagemagick --no-progress -y
+          if (-not (Get-Command make -ErrorAction SilentlyContinue)) { choco install make --no-progress -y }
+          $magick = Get-ChildItem "$env:ProgramFiles\\ImageMagick*" -Directory | Select-Object -First 1
+          if (-not $magick) { throw "ImageMagick install directory not found" }
+          Add-Content $env:GITHUB_PATH $magick.FullName
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\\.dotnet\\tools"
+          Add-Content $env:GITHUB_PATH "$env:ProgramData\\chocolatey\\bin"
+      - name: Build Rust and Go runtime binaries
+        run: make package-binaries PACKAGE_CARGO_FLAGS=--timings
+      - name: Build the Windows installer
+        shell: pwsh
+        run: |
+          & "$env:GITHUB_WORKSPACE/packaging/windows/build-installer.ps1" -Root "$env:GITHUB_WORKSPACE"
+      - name: Verify MSI payloads and setup bundle
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:GITHUB_WORKSPACE ".local/dist/windows-release"
+          $msi = Get-ChildItem -LiteralPath $out -Filter "EVO-Launcher-*-x64.msi" | Select-Object -First 1
+          $machineMsi = Get-ChildItem -LiteralPath $out -Filter "EVO-Launcher-*-x64-machine.msi" | Select-Object -First 1
+          $setup = Get-ChildItem -LiteralPath $out -Filter "EVO-Launcher-*-x64-setup.exe" | Select-Object -First 1
+          if (-not $msi -or -not $machineMsi -or -not $setup) { throw "Windows installer outputs are incomplete" }
+          & "$env:GITHUB_WORKSPACE/packaging/windows/check-setup.ps1" -Setup $setup.FullName -Msi $msi.FullName -Out (Join-Path $env:RUNNER_TEMP "setup-image")
+          foreach ($package in @(@{ Msi = $msi; Image = "msi-image" }, @{ Msi = $machineMsi; Image = "machine-msi-image" })) {
+            & "$env:GITHUB_WORKSPACE/packaging/windows/extract-msi.ps1" -Msi $package.Msi.FullName -Out (Join-Path $env:RUNNER_TEMP $package.Image)
+          }
+          $layout = Join-Path $env:RUNNER_TEMP "setup-layout"
+          $log = Join-Path $env:RUNNER_TEMP "setup-layout.log"
+          $process = Start-Process -FilePath $setup.FullName -ArgumentList @('/layout', ('"' + $layout + '"'), '/quiet', '/norestart', '/log', ('"' + $log + '"')) -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log }; throw "Setup layout failed: $($process.ExitCode)" }
+      - name: Check both MSI payload allowlists
+        run: |
+          root="$(cygpath -u "$RUNNER_TEMP")"
+          bash packaging/check-payload.sh windows "$root/msi-image"
+          bash packaging/check-payload.sh windows "$root/machine-msi-image"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evo-launcher-windows-x64
+          path: |
+            .local/dist/windows-release/EVO-Launcher-*-x64.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-machine.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-setup.exe
+          if-no-files-found: error
+          retention-days: 14

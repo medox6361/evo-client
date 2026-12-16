@@ -6,7 +6,8 @@ mod ios;
 pub use android::configure_android;
 pub use ios::configure_ios;
 
-const APP_DIR: &str = crate::PRODUCT_NAME;
+// Keep the original user-data directory when the visible product name changes.
+const APP_DIR: &str = "EVO Client";
 
 /// The pinned vanilla resource pack below a resource root, which mirrors `.local/`.
 pub fn vanilla_pack_relative() -> String {

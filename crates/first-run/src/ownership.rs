@@ -145,7 +145,7 @@ pub(crate) const fn local_refusal(local: LocalProbe) -> Refusal {
 }
 
 /// Shown on every refusal.
-pub(crate) const NOTICE: &str = "Cinnabar is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.";
+pub(crate) const NOTICE: &str = "EVO Launcher is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.";
 
 /// The refusal's heading.
 pub(crate) const fn title(refusal: Refusal) -> &'static str {
@@ -161,10 +161,10 @@ pub(crate) const fn title(refusal: Refusal) -> &'static str {
 const fn install_text(store: Store) -> &'static str {
     match store {
         Store::Microsoft => {
-            "On Windows, Cinnabar can use Minecraft installed from the Microsoft Store or the Xbox app. If you bought Minecraft for Windows or Minecraft: Java & Bedrock Edition for PC, it's already in your library there."
+            "On Windows, EVO Launcher can use Minecraft installed from the Microsoft Store or the Xbox app. If you bought Minecraft for Windows or Minecraft: Java & Bedrock Edition for PC, it's already in your library there."
         }
         Store::Android => {
-            "On Android, Cinnabar can use Minecraft installed from Google Play. A copy bought on another platform or store, such as the Amazon Appstore, doesn't count here. If Google Play already shows it as installed, update it there; if no update is available, back up your worlds, then reinstall it from Google Play."
+            "On Android, EVO Launcher can use Minecraft installed from Google Play. A copy bought on another platform or store, such as the Amazon Appstore, doesn't count here. If Google Play already shows it as installed, update it there; if no update is available, back up your worlds, then reinstall it from Google Play."
         }
     }
 }
@@ -174,12 +174,12 @@ pub(crate) fn body(refusal: Refusal, available: Sources) -> String {
     let install = available.local_install.map(install_text);
     let mut text = match refusal {
         Refusal::NotInstalled => format!(
-            "Cinnabar is for people who own Minecraft. {} Install it, then select Try again.",
+            "EVO Launcher is for people who own Minecraft. {} Install it, then select Try again.",
             install.unwrap_or_default()
         ),
         Refusal::NotOwned => "The Microsoft account you signed in with doesn't own Minecraft for PC. A copy bought on a phone or console doesn't include PC. Sign in with the account that bought it, or get Minecraft.".to_owned(),
-        Refusal::SignInRequired => "Cinnabar is for people who own Minecraft. Sign in once with the Microsoft account that owns Minecraft for PC so Cinnabar can confirm it. Afterwards you can play with any of your accounts.".to_owned(),
-        Refusal::Unverifiable if available.account => "Cinnabar couldn't reach Microsoft to confirm that you own Minecraft. Check your connection, then try again.".to_owned(),
+        Refusal::SignInRequired => "EVO Launcher is for people who own Minecraft. Sign in once with the Microsoft account that owns Minecraft for PC so EVO Launcher can confirm it. Afterwards you can play with any of your accounts.".to_owned(),
+        Refusal::Unverifiable if available.account => "EVO Launcher couldn't reach Microsoft to confirm that you own Minecraft. Check your connection, then try again.".to_owned(),
         Refusal::Unverifiable => format!("{LOCAL_UNREADABLE} Try again."),
     };
     if let Some(install) = install.filter(|_| refusal != Refusal::NotInstalled) {
@@ -193,7 +193,7 @@ pub(crate) fn body(refusal: Refusal, available: Sources) -> String {
 
 /// Why a local install couldn't be checked.
 const LOCAL_UNREADABLE: &str =
-    "Cinnabar couldn't read this device's app details to confirm that Minecraft is installed.";
+    "EVO Launcher couldn't read this device's app details to confirm that Minecraft is installed.";
 
 /// What a game started without its setup screen shows when the local install keeps the gate
 /// closed, as when Android restores it after the process ended; its only way back is reopening
@@ -207,7 +207,7 @@ pub(crate) fn restored_refusal(refusal: Refusal, available: Sources) -> String {
             .map(install_text)
             .unwrap_or_default();
         format!(
-            "Cinnabar is for people who own Minecraft. {install} Install it, then close and reopen the app."
+            "EVO Launcher is for people who own Minecraft. {install} Install it, then close and reopen the app."
         )
     };
     format!("{}\n{reason}\n{NOTICE}", title(refusal))

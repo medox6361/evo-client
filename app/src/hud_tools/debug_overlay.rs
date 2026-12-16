@@ -1,4 +1,4 @@
-//! Java-style F3 diagnostics requested for Cinnabar. This is a developer tool,
+//! Java-style F3 diagnostics provided by the inherited engine. This is a developer tool,
 //! not a Bedrock parity screen; its visual reference is the supplied 19w05a image.
 
 use crate::runtime::network::resource_packs::PackApplication;
@@ -7,6 +7,7 @@ use client_runtime::network::NetworkHandle;
 mod bindings;
 #[cfg(test)]
 mod chord_border_tests;
+mod cps;
 mod details;
 mod entities;
 mod lines;
@@ -17,6 +18,7 @@ mod tests;
 
 use std::{fmt::Write, sync::Arc, time::Duration};
 
+use cps::CpsCounter;
 use lines::{Column, Lines, warm_buffers};
 
 use bevy::{
@@ -68,6 +70,7 @@ pub(super) struct DebugOverlayState {
     frames: u32,
     worst_frame: Duration,
     timing: FrameTiming,
+    cps: CpsCounter,
     diagnostic_tick: Option<u128>,
     staging: DebugLines,
     spare_rows: [Vec<String>; 2],
@@ -268,6 +271,7 @@ struct DebugContext<'w, 's> {
     profiler: Option<Res<'w, RuntimeStageProfiler>>,
     focus: Option<Res<'w, client_state::CursorFocus>>,
     driven: Option<Res<'w, client_state::DrivenInput>>,
+    semantic_input: Option<Res<'w, client_state::SemanticInputSnapshot>>,
     window: Query<'w, 's, (&'static Window, &'static CursorOptions), With<PrimaryWindow>>,
 }
 
@@ -282,6 +286,15 @@ fn publish_debug_overlay(
     context: DebugContext,
 ) {
     let timing_updated = state.sample_frame(time.delta());
+    let previous_cps = state.cps.value();
+    let cps = state.cps.observe(
+        context
+            .semantic_input
+            .as_deref()
+            .and_then(|input| input.snapshot()),
+        time.elapsed(),
+    );
+    let cps_updated = previous_cps != cps;
     state.timing_pending |= timing_updated;
     let menu = context.menu.as_deref();
     let settings = menu.map(client_shell::menu::MenuRuntime::settings_snapshot);
@@ -345,7 +358,7 @@ fn publish_debug_overlay(
     }
     #[cfg(feature = "tracy")]
     let _zone = bevy::log::info_span!("ui.f3.gather").entered();
-    if toggled || state.timing_pending || !state.publication_present {
+    if toggled || state.timing_pending || cps_updated || !state.publication_present {
         state.has_gpu = context
             .profiler
             .as_deref()
@@ -370,6 +383,7 @@ fn publish_debug_overlay(
     } else {
         lines.left.push("FPS: sampling frame timing...");
     }
+    lines.left.push(format_args!("CPS: {cps}"));
     if state.has_gpu {
         lines.left.push(&state.gpu);
     }

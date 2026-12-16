@@ -93,6 +93,8 @@ func TestOpeningIsReportedOncePerWorld(t *testing.T) {
 		{Status{State: StateIdle}, false},
 		{running(target), true},
 		{running(target), false},
+		{Status{State: StateStarting, World: home}, true}, // restarting the same world is a new opening
+		{running(target), false},
 	} {
 		opened, err := local.SetLocal(step.status)
 		if err != nil || opened != step.opened {

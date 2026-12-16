@@ -107,7 +107,8 @@ if [[ -z "${CINNABAR_ANDROID_KEYSTORE:-}" ]]; then
 fi
 apk_variant=""
 [[ "$profileable" != true ]] || apk_variant=-profileable
-apk="$out/$product-$version$apk_variant-$abi.apk"
+product_file="${product// /-}"
+apk="$out/$product_file-$version$apk_variant-$abi.apk"
 "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$key_alias" \
     --ks-pass env:CINNABAR_ANDROID_STORE_PASSWORD --key-pass env:CINNABAR_ANDROID_KEY_PASSWORD \
     --out "$apk" "$out/aligned.apk"

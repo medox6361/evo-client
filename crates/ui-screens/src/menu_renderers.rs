@@ -22,17 +22,17 @@ pub mod splashes;
 /// title, so it draws unstretched and the splash meets its right edge.
 const TITLE_PANEL_OVERLAY: &[u8] = br#"{
   "namespace": "common_art",
-  "title_panel_win10": { "size": ["55%", "33.35%x"] },
-  "title_panel_osx": { "size": ["55%", "33.35%x"] },
-  "title_panel_pocket": { "size": ["55%", "33.35%x"] },
+  "title_panel_win10": { "size": ["55%", "27.33%x"] },
+  "title_panel_osx": { "size": ["55%", "27.33%x"] },
+  "title_panel_pocket": { "size": ["55%", "27.33%x"] },
   "pause_logo_panel": { "variables": [
     { "requires": "($win10_edition or $osx_edition or $pocket_edition or $console_edition)",
       "$title_panel": "common_art.title_image",
-      "$logo_max_size": [275, "33.35%x"], "$logo_size": ["90%", "33.35%x"] }
+      "$logo_max_size": [275, "27.33%x"], "$logo_size": ["90%", "27.33%x"] }
   ] }
 }"#;
 
-/// Drops the "©Mojang AB" footer from the start and play screens; Cinnabar is not a Mojang product.
+/// Drops the "©Mojang AB" footer from the start and play screens; EVO is not a Mojang product.
 const NO_COPYRIGHT_OVERLAYS: [(&str, &[u8]); 2] = [
     (
         "ui/start_screen.json",
@@ -46,13 +46,13 @@ const NO_COPYRIGHT_OVERLAYS: [(&str, &[u8]); 2] = [
 
 /// Tilt of the splash: 20 degrees, rising to the right.
 const SPLASH_ANGLE: f32 = -20.0 * std::f32::consts::PI / 180.0;
-const SPLASH_COLOR: [u8; 4] = [255, 255, 0, 255];
+const SPLASH_COLOR: [u8; 4] = ui::oreui_theme::EVO_CYAN;
 /// A splash longer than this many characters wraps onto two lines.
 const SPLASH_LINE_CHARS: usize = 20;
 /// Font line height the renderer's geometry is written against, in GUI px.
 const LINE_HEIGHT: f32 = 8.0;
 
-/// Shapes title panels to Cinnabar's logo and drops the Mojang footer, beneath server packs.
+/// Shapes title panels to EVO's logo and drops the Mojang footer, beneath server packs.
 pub fn install_brand_overlays(catalog: &mut json_ui::Catalog) {
     catalog.apply_pack(
         [("ui/ui_art_assets_common.json", TITLE_PANEL_OVERLAY)]
@@ -140,7 +140,7 @@ impl CustomRenderer for MenuRenderer<'_> {
     }
 }
 
-/// Yellow text tilted up to the right around the control's position,
+/// EVO cyan text tilted up to the right around the control's position,
 /// pulsing up to 4% larger and shrunk to stay below the top of the screen.
 fn splash(canvas: &mut Canvas<'_>, text: &str, node: &CustomDraw<'_>, seconds: f64) -> Option<()> {
     let dest = node.dest;

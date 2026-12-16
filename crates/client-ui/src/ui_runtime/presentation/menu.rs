@@ -1,9 +1,9 @@
-//! Original Cinnabar launcher shell.
+//! EVO Launcher shell.
 //!
 //! The layout borrows the information hierarchy of polished Java clients—one
 //! persistent navigation system, compact multiplayer rows, and social data in
 //! context—while keeping a restrained, rectangular visual identity built from
-//! Cinnabar's own tokens and the server artwork supplied by Bedrock services.
+//! EVO Launcher design tokens and the server artwork supplied by Bedrock services.
 
 #![allow(clippy::too_many_arguments)]
 
@@ -387,7 +387,7 @@ fn append_shell(
             solid_page,
             MenuAction::OpenExitDialog,
             usize::MAX,
-            "Quit Cinnabar",
+            "Quit EVO Launcher",
             SPACE_MD + SPACE_SM,
             height - SPACE_MD - CONTROL_HEIGHT - SPACE_SM,
             SIDEBAR_WIDTH - SPACE_MD * 1.25,
@@ -690,7 +690,7 @@ fn append_dialog(
             (popup.title.as_str(), popup.body.as_str(), popup.confirm)
         }
         MenuDialog::Exit => (
-            "Quit Cinnabar?",
+            "Quit EVO Launcher?",
             "Your saved servers and account cache will remain available.",
             MenuAction::ConfirmExit,
         ),

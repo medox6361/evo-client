@@ -1,5 +1,5 @@
 {
-  "application_id": "app.cinnabar.client",
+  "application_id": "io.github.medox6361.evo_client",
   "min_sdk": 26,
   "target_sdk": 35,
   "build_tools": "35.0.0",

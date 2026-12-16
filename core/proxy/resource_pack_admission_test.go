@@ -1717,6 +1717,7 @@ func TestAcquisitionBudgetReportsVanillaPackProgress(t *testing.T) {
 	event(minecraft.ResourcePackFinished, chunks, first, 0)
 	event(minecraft.ResourcePackStarted, url, second, 700)
 	event(minecraft.ResourcePackReceived, url, second, 350)
+	event(minecraft.ResourcePackFinished, url, second, 0)
 	packs := func(done, total uint32, received, bytes uint64) ConnectProgress {
 		return ConnectProgress{Stage: ConnectStagePacks, PacksDone: done, PacksTotal: total, ReceivedBytes: received, TotalBytes: bytes}
 	}
@@ -1730,6 +1731,7 @@ func TestAcquisitionBudgetReportsVanillaPackProgress(t *testing.T) {
 		packs(1, 2, 300, 300),
 		packs(1, 2, 300, 1000),
 		packs(1, 2, 650, 1000),
+		{Stage: ConnectStageConnecting, PacksDone: 2, PacksTotal: 2, ReceivedBytes: 650, TotalBytes: 1000},
 	}
 	if !slices.Equal(reports, want) {
 		t.Fatalf("reports = %+v\nwant %+v", reports, want)

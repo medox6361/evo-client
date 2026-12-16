@@ -1,0 +1,91 @@
+name: EVO Client Windows
+
+on:
+  pull_request:
+    paths:
+      - Cargo.toml
+      - Cargo.lock
+      - Makefile
+      - app/**
+      - crates/**
+      - core/**
+      - assets/**
+      - packaging/common/**
+      - packaging/icons/**
+      - packaging/windows/**
+      - packaging/release-assets.json
+      - .github/workflows/windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evo-windows-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build Windows installer
+    runs-on: windows-2025
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@1.99.0
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 'stable'
+          cache: false
+
+      - name: Install WiX, ImageMagick and GNU make
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          & "$env:USERPROFILE\\.dotnet\\tools\\wix.exe" extension add -g WixToolset.BootstrapperApplications.wixext/5.0.2
+          choco install imagemagick --no-progress -y
+          if (-not (Get-Command make -ErrorAction SilentlyContinue)) { choco install make --no-progress -y }
+          $magick = Get-ChildItem "$env:ProgramFiles\\ImageMagick*" -Directory | Select-Object -First 1
+          if (-not $magick) { throw "ImageMagick install directory not found" }
+          Add-Content $env:GITHUB_PATH $magick.FullName
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\\.dotnet\\tools"
+          Add-Content $env:GITHUB_PATH "$env:ProgramData\\chocolatey\\bin"
+
+      - name: Build Windows binaries
+        env:
+          CARGO_INCREMENTAL: "0"
+        run: make package-binaries PACKAGE_CARGO_FLAGS=--timings
+
+      - name: Create the EVO Launcher installer
+        run: pwsh -NoProfile -File packaging/windows/build-installer.ps1 -Root "$GITHUB_WORKSPACE"
+
+      - name: Verify the setup contains the generated EVO MSI
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:GITHUB_WORKSPACE ".local/dist/windows-release"
+          $setup = Get-ChildItem -LiteralPath $root -Filter "EVO-Launcher-*-x64-setup.exe" | Select-Object -First 1
+          $msi = Get-ChildItem -LiteralPath $root -Filter "EVO-Launcher-*-x64.msi" | Select-Object -First 1
+          if (-not $setup -or -not $msi) { throw "EVO Windows setup or MSI was not produced" }
+          $out = Join-Path $env:RUNNER_TEMP "evo-setup-image"
+          & "$env:GITHUB_WORKSPACE/packaging/windows/check-setup.ps1" -Setup $setup.FullName -Msi $msi.FullName -Out $out
+          if ($LASTEXITCODE -ne 0) { throw "Setup package verification failed" }
+          $layout = Join-Path $env:RUNNER_TEMP "evo-setup-layout"
+          $log = Join-Path $env:RUNNER_TEMP "evo-setup-layout.log"
+          $process = Start-Process -FilePath $setup.FullName -ArgumentList @('/layout', ('"' + $layout + '"'), '/quiet', '/norestart', '/log', ('"' + $log + '"')) -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -ne 0) { Get-Content $log; throw "Setup layout failed: $($process.ExitCode)" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evo-launcher-windows-x64
+          path: |
+            .local/dist/windows-release/EVO-Launcher-*-x64-setup.exe
+            .local/dist/windows-release/EVO-Launcher-*-x64.msi
+            .local/dist/windows-release/EVO-Launcher-*-x64-machine.msi
+          if-no-files-found: error
+          retention-days: 14

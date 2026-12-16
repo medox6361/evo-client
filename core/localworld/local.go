@@ -90,15 +90,15 @@ func NewLocal() *Local {
 	return &Local{status: Status{State: StateIdle}, changed: make(chan struct{})}
 }
 
-// SetLocal records a report; opened is true when a world began opening, which supersedes any other route.
+// SetLocal records a report; a restart of the same running world is a new opening and supersedes pending routes.
 func (l *Local) SetLocal(status Status) (opened bool, err error) {
 	if err := status.Validate(); err != nil {
 		return false, err
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	opened = status.open() && !(l.status.open() && l.status.World.ID == status.World.ID)
-	if opened || (status.State == StateStarting && l.status.State == StateRunning) {
+	opened = status.open() && (!(l.status.open() && l.status.World.ID == status.World.ID) || (status.State == StateStarting && l.status.State == StateRunning))
+	if opened {
 		l.generation++
 	}
 	l.status = status

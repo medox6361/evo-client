@@ -52,6 +52,18 @@ printf fixture-apk > target/android/fixture-1.2.3-arm64-v8a.apk
                         CINNABAR_ANDROID_STORE_PASSWORD="fixture-store-password",
                         CINNABAR_ANDROID_KEY_PASSWORD="fixture-key-password")
 
+    def test_package_identity_is_distinct_from_upstream_cinnabar(self):
+        """EVO installs alongside the upstream app instead of replacing it."""
+        runtime = json.loads((ROOT / "packaging/android/runtime.json").read_text())
+        self.assertEqual(runtime["application_id"], "io.github.medox6361.evo_client")
+        self.assertNotEqual(runtime["application_id"], "app.cinnabar.client")
+        manifest = (ROOT / "packaging/android/AndroidManifest.xml").read_text()
+        self.assertIn('package="@APPLICATION_ID@"', manifest)
+        builder = (ROOT / "packaging/android/build-apk.sh").read_text()
+        template = (ROOT / "packaging/android/render-template.sh").read_text()
+        self.assertIn('source "$here/render-template.sh"', builder)
+        self.assertIn('$(pin application_id)', template)
+
     def run_step(self):
         """Run the workflow shell with the runner's failure handling."""
         return subprocess.run(["bash", "-euo", "pipefail", "-c", signing_step()],

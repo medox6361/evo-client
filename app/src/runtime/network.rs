@@ -33,7 +33,7 @@ pub(crate) use resource_packs::reuse::CompiledStacks;
 pub(crate) use resource_packs::ui_catalog::PackUiCatalog;
 pub(crate) use resource_packs::{
     await_overlay_texture_device, compiled_stacks, initialize_overlay_texture_limit,
-    set_base_material_keys,
+    initialize_overlay_texture_limit_default, set_base_material_keys,
 };
 
 #[derive(SystemParam)]
