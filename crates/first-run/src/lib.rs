@@ -40,9 +40,9 @@ use {
 
 const CONSENT_ENV: &str = "CINNABAR_ACCEPT_MOJANG_EULA";
 #[cfg(not(target_os = "android"))]
-const CONSENT_BODY: &str = "Cinnabar is for people who own Minecraft. It needs Minecraft's official sample resource pack. It is downloaded from Mojang's public release (a large one-time download), converted on this computer, and never redistributed by Cinnabar.\n\nContinuing confirms you accept the Minecraft EULA (https://www.minecraft.net/eula). Setup runs once and takes a few minutes.";
+const CONSENT_BODY: &str = "EVO Launcher is for people who own Minecraft. It needs Minecraft's official sample resource pack. It is downloaded from Mojang's public release (a large one-time download), converted on this computer, and never redistributed by EVO Launcher.\n\nContinuing confirms you accept the Minecraft EULA (https://www.minecraft.net/eula). Setup runs once and takes a few minutes.";
 #[cfg(target_os = "android")]
-const CONSENT_BODY: &str = "Cinnabar is for people who own Minecraft. It needs Minecraft's official sample resource pack and dedicated server. They are downloaded from Mojang (a large one-time download) and prepared on this device for game assets and local worlds. Cinnabar never redistributes these downloads. Local worlds are prepared during setup and may need preparation again after an app update.\n\nContinuing confirms you accept the Minecraft EULA (https://www.minecraft.net/eula). Setup takes a few minutes.";
+const CONSENT_BODY: &str = "EVO Launcher is for people who own Minecraft. It needs Minecraft's official sample resource pack and dedicated server. They are downloaded from Mojang (a large one-time download) and prepared on this device for game assets and local worlds. EVO Launcher never redistributes these downloads. Local worlds are prepared during setup and may need preparation again after an app update.\n\nContinuing confirms you accept the Minecraft EULA (https://www.minecraft.net/eula). Setup takes a few minutes.";
 const EULA_URL: &str = "https://www.minecraft.net/eula";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

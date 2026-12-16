@@ -43,10 +43,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bundled_icon_is_visible_with_transparent_corners() {
+    fn bundled_evo_icon_is_visible_and_opaque_at_the_edges() {
         let image = image::load_from_memory(ICON_BYTES).unwrap().into_rgba8();
         assert_eq!(image.width(), image.height());
-        assert_eq!(image.get_pixel(0, 0).0[3], 0);
+        assert_eq!(image.get_pixel(0, 0).0[3], 255);
         assert_eq!(
             image.get_pixel(image.width() / 2, image.height() / 2).0[3],
             255

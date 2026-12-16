@@ -39,18 +39,18 @@ foreach ($name in $runtimeNames) { Copy-Item (Join-Path $release $name) $payload
 & (Join-Path $PSScriptRoot "stage-prep-kit.ps1") -Root $root -Kit $kit -Assetc (Join-Path $release "assetc.exe")
 Copy-Item (Join-Path $root "crates/assets/data/block-physics-v2259.bin") (Join-Path $resources "assets")
 Copy-Item (Join-Path $root "THIRD_PARTY_NOTICES.md") (Join-Path $resources "assets")
-Copy-Item (Join-Path $root "LICENSE") (Join-Path $resources "licenses/Cinnabar-LICENSE.md")
+Copy-Item (Join-Path $root "LICENSE") (Join-Path $resources "licenses/EVO-LICENSE.md")
 Copy-Item (Join-Path $root "assets/licenses/*") (Join-Path $resources "licenses")
 $fontSource = Get-Content -Raw (Join-Path $root "assets/cinnangles-sans-source.json") | ConvertFrom-Json
 $font = Join-Path $root "assets/fonts/$($fontSource.font_file)"
 if (-not (Test-Path $font)) { throw "missing $font" }
 Copy-Item $font (Join-Path $resources "fonts")
 
-$icon = Join-Path $outPath "cinnabar.ico"
-magick -background none -density 384 (Join-Path $PSScriptRoot "../icons/cinnabar.svg") -define icon:auto-resize=256,128,64,48,32,16 $icon
+$icon = Join-Path $outPath "evo.ico"
+magick -background none -density 384 (Join-Path $PSScriptRoot "../icons/evo.svg") -define icon:auto-resize=256,128,64,48,32,16 $icon
 if ($LASTEXITCODE -ne 0) { throw "icon rendering failed" }
-$logo = Join-Path $outPath "cinnabar.png"
-magick -background none (Join-Path $PSScriptRoot "../icons/cinnabar.svg") -resize 64x64 $logo
+$logo = Join-Path $outPath "evo.png"
+magick -background none (Join-Path $PSScriptRoot "../icons/evo.svg") -resize 64x64 $logo
 if ($LASTEXITCODE -ne 0) { throw "logo rendering failed" }
 & (Join-Path $PSScriptRoot "set-executable-icon.ps1") -Executable (Join-Path $payload "cinnabar.exe") -Icon $icon
 
@@ -75,7 +75,7 @@ foreach ($package in @(@{ Scope = $scope; Out = $msi }, @{ Scope = "perMachine";
         -d "UserKey=$($install.user_key)" -d "MachineKey=$($install.machine_key)" `
         -d "UserFolderValue=$($install.user_folder_value)" `
         -d "UserUpgradeCode=$($install.upgrade_code)" -d "MachineUpgradeCode=$($install.machine_upgrade_code)" `
-        -o $package.Out (Join-Path $PSScriptRoot "cinnabar.wxs")
+        -o $package.Out (Join-Path $PSScriptRoot "evo.wxs")
     if ($LASTEXITCODE -ne 0) { throw "wix build failed for $($package.Scope)" }
     & (Join-Path $PSScriptRoot "sign.ps1") -Path $package.Out
 }
