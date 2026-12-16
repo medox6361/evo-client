@@ -1,4 +1,4 @@
-//! Cinnabar launcher design tokens.
+//! EVO Launcher design tokens.
 //!
 //! The palette stays deliberately matte and rectangular: Minecraft-like
 //! surfaces, one cyan interaction accent, and semantic colors used by every

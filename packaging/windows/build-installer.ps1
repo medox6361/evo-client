@@ -75,7 +75,7 @@ foreach ($package in @(@{ Scope = $scope; Out = $msi }, @{ Scope = "perMachine";
         -d "UserKey=$($install.user_key)" -d "MachineKey=$($install.machine_key)" `
         -d "UserFolderValue=$($install.user_folder_value)" `
         -d "UserUpgradeCode=$($install.upgrade_code)" -d "MachineUpgradeCode=$($install.machine_upgrade_code)" `
-        -o $package.Out (Join-Path $PSScriptRoot "evo.wxs")
+        -o $package.Out (Join-Path $PSScriptRoot "cinnabar.wxs")
     if ($LASTEXITCODE -ne 0) { throw "wix build failed for $($package.Scope)" }
     & (Join-Path $PSScriptRoot "sign.ps1") -Path $package.Out
 }
