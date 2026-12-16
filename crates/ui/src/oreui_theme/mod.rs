@@ -99,6 +99,18 @@ pub const PRIMARY_ROLE: Role = Role {
     specular_hovered: [white(102), white(77)],
 };
 
+/// The home-screen Play action uses Minecraft's familiar green primary face.
+pub const HOME_PLAY_ROLE: Role = Role {
+    fill: rgb(0x3f9b38),
+    hovered: rgb(0x51b348),
+    pressed: rgb(0x2f792c),
+    text: TEXT,
+    shadow: rgb(0x225b21),
+    border: BORDER,
+    specular: [white(51), white(26)],
+    specular_hovered: [white(102), white(77)],
+};
+
 pub const SECONDARY: Role = Role {
     fill: rgb(0xd0d1d4),
     hovered: rgb(0xb1b2b5),

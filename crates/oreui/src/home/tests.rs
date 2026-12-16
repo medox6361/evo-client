@@ -305,6 +305,25 @@ fn update_ready_notice_leaves_quit_and_play_reachable() {
 }
 
 #[test]
+fn home_play_action_uses_the_minecraft_green_face() {
+    let view = view();
+    let (_, hits, nodes) = paint(HashMap::new(), |canvas| {
+        draw(canvas, &view, [1280.0, 720.0], None, &|_| None).unwrap();
+    });
+    assert!(
+        hits.iter()
+            .any(|(action, _)| *action == MenuAction::Navigate(MenuScreen::Play))
+    );
+    assert!(
+        nodes.iter().any(|node| matches!(
+            node.visual(),
+            UiVisual::Solid { color, .. } if *color == ui::oreui_theme::HOME_PLAY_ROLE.fill
+        )),
+        "the home Play button should use the EVO green primary face"
+    );
+}
+
+#[test]
 fn idle_realms_action_paints_the_same_button_face_as_servers() {
     let view = view();
     let (_, hits, nodes) = paint(HashMap::new(), |c| {

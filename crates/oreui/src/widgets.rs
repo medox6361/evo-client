@@ -16,7 +16,7 @@ use super::theme::{
     FIELD_CARET, FIELD_PLACEHOLDER, HEADER_HEIGHT, HEADER_STRIP, HEADER5, MENU_DESTRUCTIVE,
     MENU_ITEM, MENU_ITEM_DISABLED, MENU_NEUTRAL, MENU_SECONDARY, MENU_SPECULAR_ACTIVE, NEUTRAL,
     NEUTRAL20, NEUTRAL80, NEUTRAL90, NEUTRAL100, OUTLINE, OVERLAY_SCREEN, PRIMARY_BUTTON,
-    PRIMARY_ROLE, Rgba, Role, SECONDARY, SECONDARY_BUTTON, TEXT, TEXT_DIMMER, TEXT_DIMMEST, Type,
+    HOME_PLAY_ROLE, PRIMARY_ROLE, Rgba, Role, SECONDARY, SECONDARY_BUTTON, TEXT, TEXT_DIMMER, TEXT_DIMMEST, Type,
 };
 use launcher::menu::{MenuAction, MenuView};
 use ui::IconRef;
@@ -66,7 +66,8 @@ impl Variant {
     /// Resolves the button palette used by its face, label and accompanying artwork.
     pub(super) fn role(self, bundle: Bundle) -> Role {
         match (bundle, self) {
-            (_, Self::Hero | Self::Primary) => PRIMARY_ROLE,
+            (_, Self::Hero) => HOME_PLAY_ROLE,
+            (_, Self::Primary) => PRIMARY_ROLE,
             (Bundle::Menus, Self::Secondary) => MENU_SECONDARY,
             (Bundle::Menus, Self::Neutral) => MENU_NEUTRAL,
             (Bundle::Menus, Self::Destructive) => MENU_DESTRUCTIVE,
